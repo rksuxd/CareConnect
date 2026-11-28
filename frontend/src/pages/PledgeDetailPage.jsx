@@ -45,7 +45,7 @@ export default function PledgeDetailPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-5 p-5 md:p-8">
       <Link to="/my/pledges" className="text-sm font-semibold text-brand-700">Back to my pledges</Link>
-      <h1 className="font-display text-3xl font-bold">Pledge #{pledge.id}</h1>
+      <h1 className="page-title">Pledge #{pledge.id}</h1>
 
       {location.state?.justSubmitted && (
         <Notice type="success">Thank you! Your pledge was submitted. The charity will review it and update the status here.</Notice>

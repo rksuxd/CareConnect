@@ -48,12 +48,12 @@ export default function NeedsPage() {
 
   const chip = (active) =>
     `rounded-full border px-4 py-1.5 text-sm font-medium ${
-      active ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+      active ? "border-transparent bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
     }`;
 
   return (
     <main className="mx-auto max-w-7xl p-5 md:p-8">
-      <h1 className="font-display text-4xl font-bold">Current needs</h1>
+      <h1 className="page-title">Current needs</h1>
       <p className="mt-2 max-w-2xl text-stone-600">
         Pick an item, choose how many you can give, and add it to your pledge.
       </p>
@@ -98,9 +98,9 @@ export default function NeedsPage() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {needs.map((need) => (
-              <Link key={need.id} to={`/needs/${need.id}`} className="card flex flex-col transition hover:shadow-md">
+              <Link key={need.id} to={`/needs/${need.id}`} className="card card-link flex flex-col">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-800">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-indigo-100 text-brand-800">
                     <CategoryIcon slug={need.category_slug} />
                   </span>
                   <StatusBadge status={need.priority} />

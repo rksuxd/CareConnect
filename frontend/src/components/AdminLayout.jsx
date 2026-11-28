@@ -4,7 +4,7 @@ import { Boxes, CalendarDays, ClipboardList, HandHeart, LayoutDashboard, Users }
 const ITEMS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/pledges", label: "Pledges", icon: ClipboardList },
-  { to: "/admin/needs", label: "Needs and Drives", icon: HandHeart },
+  { to: "/admin/needs", label: "Needs and drives", icon: HandHeart },
   { to: "/admin/inventory", label: "Inventory", icon: Boxes },
   { to: "/admin/volunteers", label: "Volunteers", icon: Users },
   { to: "/admin/shifts", label: "Shifts", icon: CalendarDays },
@@ -12,16 +12,20 @@ const ITEMS = [
 
 export default function AdminLayout() {
   return (
-    <div className="mx-auto max-w-7xl p-5 md:grid md:grid-cols-[210px_1fr] md:gap-6">
-      <nav aria-label="Admin" className="mb-5 flex gap-1 overflow-x-auto md:mb-0 md:flex-col md:overflow-visible">
+    <div className="mx-auto max-w-7xl p-5 md:grid md:grid-cols-[230px_1fr] md:gap-8">
+      <nav
+        aria-label="Admin"
+        className="mb-5 flex gap-1 overflow-x-auto rounded-2xl p-2 md:sticky md:top-24 md:mb-0 md:h-fit md:flex-col md:overflow-visible md:p-3"
+        style={{ backgroundImage: "var(--gradient-night)" }}
+      >
         {ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
-                isActive ? "bg-brand-700 text-white" : "text-stone-700 hover:bg-stone-100"
+              `flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                isActive ? "bg-white text-ink shadow-md" : "text-brand-100 hover:bg-white/10"
               }`
             }
           >

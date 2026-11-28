@@ -30,8 +30,8 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto max-w-md p-5 md:p-8">
-      <form onSubmit={handleSubmit} className="card space-y-4">
-        <h1 className="font-display text-3xl font-bold">Create your account</h1>
+      <form onSubmit={handleSubmit} className="card space-y-4 border-t-4 border-t-brand-600">
+        <h1 className="page-title">Create your account</h1>
         <div>
           <label className="label" htmlFor="name">Full name</label>
           <input id="name" required autoComplete="name" className="input" value={form.full_name} onChange={set("full_name")} />

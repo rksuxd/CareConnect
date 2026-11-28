@@ -73,11 +73,11 @@ export default function ShiftsPage() {
   }
 
   const tabClass = (name) =>
-    `rounded-lg px-4 py-2 text-sm font-semibold ${tab === name ? "bg-brand-700 text-white" : "bg-white text-stone-700 hover:bg-stone-100"}`;
+    `rounded-xl px-4 py-2 text-sm font-semibold ${tab === name ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "bg-white text-stone-700 hover:bg-stone-100"}`;
 
   return (
     <main className="mx-auto max-w-5xl p-5 md:p-8">
-      <h1 className="font-display text-4xl font-bold">Volunteer shifts</h1>
+      <h1 className="page-title">Volunteer shifts</h1>
       <p className="mt-2 text-stone-600">Pick a shift that fits your schedule. Only approved volunteers can sign up.</p>
 
       {!approved && (

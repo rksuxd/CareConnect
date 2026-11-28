@@ -99,12 +99,12 @@ export default function AdminShiftsPage() {
   const upcoming = shifts.filter((s) => s.status === "Scheduled");
   const history = shifts.filter((s) => s.status !== "Scheduled").reverse();
   const list = tab === "upcoming" ? upcoming : history;
-  const tabClass = (name) => `rounded-lg px-4 py-2 text-sm font-semibold ${tab === name ? "bg-brand-700 text-white" : "bg-white hover:bg-stone-100"}`;
+  const tabClass = (name) => `rounded-xl px-4 py-2 text-sm font-semibold ${tab === name ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "bg-white hover:bg-stone-100"}`;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">Volunteer shifts</h1>
+        <h1 className="page-title">Volunteer shifts</h1>
         <button className="btn btn-primary" onClick={() => openEdit(null)}><Plus size={16} /> Add shift</button>
       </div>
 

@@ -43,12 +43,12 @@ export default function AdminInventoryPage() {
     }
   }
 
-  const tabClass = (name) => `rounded-lg px-4 py-2 text-sm font-semibold ${tab === name ? "bg-brand-700 text-white" : "bg-white hover:bg-stone-100"}`;
+  const tabClass = (name) => `rounded-xl px-4 py-2 text-sm font-semibold ${tab === name ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "bg-white hover:bg-stone-100"}`;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">Inventory</h1>
+        <h1 className="page-title">Inventory</h1>
         <button className="btn btn-primary" onClick={() => { setModalError(""); setAdding({ name: "", unit: "pcs", category_id: "", initial_quantity: 0 }); }}>
           <Plus size={16} /> Add item
         </button>

@@ -68,11 +68,11 @@ export default function AdminVolunteersPage() {
     }
   }
 
-  const tabClass = (name) => `rounded-lg px-4 py-2 text-sm font-semibold ${tab === name ? "bg-brand-700 text-white" : "bg-white hover:bg-stone-100"}`;
+  const tabClass = (name) => `rounded-xl px-4 py-2 text-sm font-semibold ${tab === name ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "bg-white hover:bg-stone-100"}`;
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-bold">Volunteers</h1>
+      <h1 className="page-title">Volunteers</h1>
 
       <div className="flex gap-2">
         <button className={tabClass("applications")} onClick={() => setTab("applications")}>Applications</button>
@@ -86,7 +86,7 @@ export default function AdminVolunteersPage() {
         <>
           <div className="flex gap-2">
             {["Pending", "Approved", "Rejected", ""].map((s) => (
-              <button key={s || "all"} onClick={() => setFilter(s)} className={`rounded-full border px-3 py-1 text-sm ${filter === s ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white"}`}>
+              <button key={s || "all"} onClick={() => setFilter(s)} className={`rounded-full border px-3 py-1 text-sm ${filter === s ? "border-transparent bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "border-stone-300 bg-white"}`}>
                 {s || "All"}
               </button>
             ))}

@@ -29,8 +29,8 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto max-w-md p-5 md:p-8">
-      <form onSubmit={handleSubmit} className="card space-y-4">
-        <h1 className="font-display text-3xl font-bold">Welcome back</h1>
+      <form onSubmit={handleSubmit} className="card space-y-4 border-t-4 border-t-brand-600">
+        <h1 className="page-title">Welcome back</h1>
         {location.state?.from && <Notice type="info">Please log in to continue.</Notice>}
         <div>
           <label className="label" htmlFor="email">Email</label>

@@ -65,7 +65,7 @@ export default function VolunteerApplyPage() {
   if (application && !reapplying) {
     return (
       <main className="mx-auto max-w-2xl space-y-4 p-5 md:p-8">
-        <h1 className="font-display text-3xl font-bold">Volunteer application</h1>
+        <h1 className="page-title">Volunteer application</h1>
         <div className="card space-y-3">
           <div className="flex items-center justify-between">
             <p className="font-semibold">Status</p>
@@ -96,7 +96,7 @@ export default function VolunteerApplyPage() {
 
   return (
     <main className="mx-auto max-w-3xl p-5 md:p-8">
-      <h1 className="font-display text-3xl font-bold">Apply to volunteer</h1>
+      <h1 className="page-title">Apply to volunteer</h1>
       <p className="mt-2 text-stone-600">Tell us when you are free and why you want to help. An administrator reviews every application.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6">

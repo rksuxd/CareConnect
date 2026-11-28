@@ -47,7 +47,7 @@ export default function PledgePage() {
   if (items.length === 0) {
     return (
       <main className="mx-auto max-w-5xl p-8">
-        <h1 className="font-display text-3xl font-bold">My pledge</h1>
+        <h1 className="page-title">My pledge</h1>
         <p className="mt-5">Your pledge is empty.</p>
         <Link to="/needs" className="mt-4 inline-block font-semibold text-brand-700">See what is needed</Link>
       </main>
@@ -56,7 +56,7 @@ export default function PledgePage() {
 
   return (
     <main className="mx-auto max-w-6xl p-5 md:p-8">
-      <h1 className="mb-6 font-display text-3xl font-bold">My pledge</h1>
+      <h1 className="mb-6 page-title">My pledge</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-[1fr_360px]">
         <section className="space-y-4">

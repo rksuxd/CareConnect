@@ -1,12 +1,24 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { HandHeart, LogOut, Menu, ShoppingBasket, UserRound, X } from "lucide-react";
+import { HandHeart, LogOut, Menu, ShoppingBasket, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium ${
-    isActive ? "bg-brand-50 text-brand-800" : "text-stone-700 hover:bg-stone-100"
+  `rounded-full px-4 py-2 text-sm font-medium transition ${
+    isActive ? "bg-ink text-white shadow-sm" : "text-stone-700 hover:bg-white hover:shadow-sm"
   }`;
+
+function Avatar({ name }) {
+  return (
+    <span
+      className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white"
+      style={{ backgroundImage: "var(--gradient-warm)" }}
+      aria-hidden="true"
+    >
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 export default function Navbar({ pledgeCount = 0 }) {
   const { user, isAdmin, logout } = useAuth();
@@ -22,10 +34,10 @@ export default function Navbar({ pledgeCount = 0 }) {
   const links = (
     <>
       <NavLink to="/" end className={linkClass} onClick={() => setOpen(false)}>Home</NavLink>
-      <NavLink to="/needs" className={linkClass} onClick={() => setOpen(false)}>Current Needs</NavLink>
+      <NavLink to="/needs" className={linkClass} onClick={() => setOpen(false)}>Current needs</NavLink>
       <NavLink to="/shifts" className={linkClass} onClick={() => setOpen(false)}>Volunteer</NavLink>
       {user && (
-        <NavLink to="/my/pledges" className={linkClass} onClick={() => setOpen(false)}>My Pledges</NavLink>
+        <NavLink to="/my/pledges" className={linkClass} onClick={() => setOpen(false)}>My pledges</NavLink>
       )}
       {isAdmin && (
         <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</NavLink>
@@ -34,31 +46,37 @@ export default function Navbar({ pledgeCount = 0 }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
-        <Link to="/" className="flex items-center gap-2 font-display text-2xl font-bold text-brand-700">
-          <HandHeart size={26} aria-hidden="true" />
+        <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-extrabold text-ink">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md shadow-brand-700/30"
+            style={{ backgroundImage: "var(--gradient-brand)" }}
+          >
+            <HandHeart size={20} aria-hidden="true" />
+          </span>
           CareConnect
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{links}</nav>
 
-        <div className="flex items-center gap-3">
-          <Link to="/pledge" className="relative rounded-lg p-2 text-stone-700 hover:bg-stone-100" aria-label="My pledge basket">
-            <ShoppingBasket size={22} />
+        <div className="flex items-center gap-2">
+          <Link to="/pledge" className="relative rounded-full p-2.5 text-stone-700 transition hover:bg-white hover:shadow-sm" aria-label="My pledge basket">
+            <ShoppingBasket size={21} />
             {pledgeCount > 0 && (
-              <span className="absolute -right-1 -top-1 rounded-full bg-brand-700 px-1.5 text-xs font-semibold text-white">
+              <span
+                className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full px-1.5 text-center text-xs font-bold text-white"
+                style={{ backgroundImage: "var(--gradient-warm)" }}
+              >
                 {pledgeCount}
               </span>
             )}
           </Link>
 
           {user ? (
-            <div className="hidden items-center gap-3 md:flex">
-              <span className="flex items-center gap-1.5 text-sm text-stone-600">
-                <UserRound size={18} aria-hidden="true" />
-                {user.full_name.split(" ")[0]}
-              </span>
+            <div className="hidden items-center gap-2 md:flex">
+              <Avatar name={user.full_name} />
+              <span className="text-sm font-medium text-stone-700">{user.full_name.split(" ")[0]}</span>
               <button onClick={handleLogout} className="btn btn-outline btn-sm">
                 <LogOut size={14} /> Log out
               </button>
@@ -71,7 +89,7 @@ export default function Navbar({ pledgeCount = 0 }) {
           )}
 
           <button
-            className="rounded-lg p-2 hover:bg-stone-100 md:hidden"
+            className="rounded-full p-2 hover:bg-white md:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
             aria-expanded={open}
@@ -82,7 +100,7 @@ export default function Navbar({ pledgeCount = 0 }) {
       </div>
 
       {open && (
-        <div className="space-y-1 border-t border-stone-200 px-5 py-3 md:hidden">
+        <div className="space-y-2 border-t border-stone-200/70 bg-white px-5 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile">{links}</nav>
           <div className="flex gap-2 pt-2">
             {user ? (

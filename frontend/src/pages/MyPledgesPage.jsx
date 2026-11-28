@@ -33,7 +33,7 @@ export default function MyPledgesPage() {
   return (
     <main className="mx-auto max-w-5xl p-5 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">My pledges</h1>
+        <h1 className="page-title">My pledges</h1>
         <Link to="/needs" className="btn btn-primary">Make a new pledge</Link>
       </div>
 

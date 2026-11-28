@@ -12,7 +12,7 @@ const PIPELINE = ["Pending", "Approved", "Received", "Distributed"];
 function Metric({ icon: Icon, label, value, hint, to, tone = "white" }) {
   const tones = {
     white: "bg-white border-stone-200",
-    brand: "bg-brand-700 border-brand-700 text-white",
+    brand: "border-transparent bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 text-white",
     warn: "bg-amber-50 border-amber-200",
   };
   const body = (
@@ -21,7 +21,7 @@ function Metric({ icon: Icon, label, value, hint, to, tone = "white" }) {
         <p className={`text-sm ${tone === "brand" ? "text-brand-100" : "text-stone-600"}`}>{label}</p>
         <Icon size={18} aria-hidden="true" className={tone === "brand" ? "text-brand-100" : "text-stone-400"} />
       </div>
-      <p className="mt-2 font-display text-3xl font-bold">{value}</p>
+      <p className={`mt-2 font-display text-3xl font-bold ${tone === "brand" ? "text-white" : "text-ink"}`}>{value}</p>
       {hint && <p className={`mt-1 text-xs ${tone === "brand" ? "text-brand-100" : "text-stone-500"}`}>{hint}</p>}
     </div>
   );
@@ -66,7 +66,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">Dashboard</h1>
+      <h1 className="page-title">Dashboard</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric icon={ClipboardList} label="Pending donations" value={data.pendingPledges} hint="Waiting for your review" to="/admin/pledges" tone={data.pendingPledges ? "warn" : "white"} />
@@ -86,7 +86,7 @@ export default function AdminDashboardPage() {
                   <span className="font-semibold">{data.pledgesByStatus[status]}</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-stone-200">
-                  <div className="h-full bg-brand-700" style={{ width: `${(data.pledgesByStatus[status] / total) * 100}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-indigo-500" style={{ width: `${(data.pledgesByStatus[status] / total) * 100}%` }} />
                 </div>
               </div>
             ))}
@@ -101,7 +101,7 @@ export default function AdminDashboardPage() {
             <h2 className="font-bold">Inventory</h2>
             <Link to="/admin/inventory" className="text-sm font-semibold text-brand-700">Manage</Link>
           </div>
-          <p className="mt-3 font-display text-3xl font-bold">{data.inventory.units} <span className="text-base font-normal text-stone-500">units across {data.inventory.items} items</span></p>
+          <p className="mt-3 page-title">{data.inventory.units} <span className="text-base font-normal text-stone-500">units across {data.inventory.items} items</span></p>
           {data.inventory.lowStock > 0 && (
             <p className="mt-3 flex items-center gap-2 text-sm text-amber-700">
               <AlertTriangle size={16} aria-hidden="true" /> {data.inventory.lowStock} item(s) at {data.inventory.lowStockLimit} units or fewer

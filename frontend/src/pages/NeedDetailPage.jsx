@@ -48,7 +48,7 @@ export default function NeedDetailPage() {
       </p>
 
       <div className="grid gap-8 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-[260px_1fr] md:p-10">
-        <div className="flex aspect-square items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+        <div className="flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-brand-100 to-indigo-100 text-brand-700">
           <CategoryIcon slug={need.category_slug} size={96} />
         </div>
 
@@ -57,7 +57,7 @@ export default function NeedDetailPage() {
             <StatusBadge status={need.priority} />
             {need.drive_title && <span className="text-sm text-stone-500">{need.drive_title}</span>}
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{need.item_name}</h1>
+          <h1 className="mt-2 page-title md:text-4xl">{need.item_name}</h1>
           {need.description && <p className="mt-4 leading-7 text-stone-600">{need.description}</p>}
 
           <div className="mt-6">

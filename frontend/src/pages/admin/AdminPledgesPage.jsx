@@ -85,14 +85,14 @@ export default function AdminPledgesPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-bold">Donation pledges</h1>
+      <h1 className="page-title">Donation pledges</h1>
 
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
           <button
             key={f || "all"}
             onClick={() => setStatus(f)}
-            className={`rounded-full border px-3 py-1 text-sm ${status === f ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${status === f ? "border-transparent bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "border-stone-300 bg-white"}`}
           >
             {f || "All"}
           </button>

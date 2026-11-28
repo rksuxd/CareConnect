@@ -26,18 +26,22 @@ export default function LifecycleSteps({ status }) {
         const done = index <= current;
         return (
           <li key={step} className={`flex items-center ${index < STEPS.length - 1 ? "flex-1" : ""}`}>
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-1.5">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                  done ? "bg-brand-700 text-white" : "bg-stone-200 text-stone-500"
-                }`}
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
+                  done ? "text-white shadow-md shadow-brand-700/30" : "bg-stone-200 text-stone-500"
+                } ${index === current ? "ring-4 ring-brand-200" : ""}`}
+                style={done ? { backgroundImage: "var(--gradient-brand)" } : undefined}
               >
-                {done ? <Check size={16} /> : index + 1}
+                {done ? <Check size={17} /> : index + 1}
               </span>
               <span className={`text-xs ${done ? "font-semibold text-brand-800" : "text-stone-500"}`}>{LABELS[step]}</span>
             </div>
             {index < STEPS.length - 1 && (
-              <span className={`mx-2 mb-5 h-0.5 flex-1 ${index < current ? "bg-brand-700" : "bg-stone-200"}`} />
+              <span
+                className={`mx-2 mb-6 h-1 flex-1 rounded-full ${index < current ? "" : "bg-stone-200"}`}
+                style={index < current ? { backgroundImage: "linear-gradient(90deg, #0d9488, #0f766e)" } : undefined}
+              />
             )}
           </li>
         );
