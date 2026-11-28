@@ -1,0 +1,70 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminLayout from "./components/AdminLayout";
+import HomePage from "./pages/HomePage";
+import NeedsPage from "./pages/NeedsPage";
+import NeedDetailPage from "./pages/NeedDetailPage";
+import PledgePage from "./pages/PledgePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import MyPledgesPage from "./pages/MyPledgesPage";
+import PledgeDetailPage from "./pages/PledgeDetailPage";
+import VolunteerApplyPage from "./pages/VolunteerApplyPage";
+import ShiftsPage from "./pages/ShiftsPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminPledgesPage from "./pages/admin/AdminPledgesPage";
+import AdminNeedsPage from "./pages/admin/AdminNeedsPage";
+import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
+import AdminVolunteersPage from "./pages/admin/AdminVolunteersPage";
+import AdminShiftsPage from "./pages/admin/AdminShiftsPage";
+import { AuthProvider } from "./context/AuthContext";
+import { PledgeProvider, usePledge } from "./context/PledgeContext";
+
+function AppLayout() {
+  const { pledgeCount } = usePledge();
+
+  return (
+    <>
+      <Navbar pledgeCount={pledgeCount} />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/needs" element={<NeedsPage />} />
+        <Route path="/needs/:id" element={<NeedDetailPage />} />
+        <Route path="/pledge" element={<PledgePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/shifts" element={<ShiftsPage />} />
+
+        <Route path="/my/pledges" element={<ProtectedRoute><MyPledgesPage /></ProtectedRoute>} />
+        <Route path="/my/pledges/:id" element={<ProtectedRoute><PledgeDetailPage /></ProtectedRoute>} />
+        <Route path="/volunteer/apply" element={<ProtectedRoute><VolunteerApplyPage /></ProtectedRoute>} />
+
+        <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="pledges" element={<AdminPledgesPage />} />
+          <Route path="needs" element={<AdminNeedsPage />} />
+          <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="volunteers" element={<AdminVolunteersPage />} />
+          <Route path="shifts" element={<AdminShiftsPage />} />
+        </Route>
+
+        <Route path="*" element={<p className="p-8">Page not found.</p>} />
+      </Routes>
+      <Footer />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <PledgeProvider>
+          <AppLayout />
+        </PledgeProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
