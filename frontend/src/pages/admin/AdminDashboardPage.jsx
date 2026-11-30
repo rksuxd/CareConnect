@@ -12,17 +12,17 @@ const PIPELINE = ["Pending", "Approved", "Received", "Distributed"];
 function Metric({ icon: Icon, label, value, hint, to, tone = "white" }) {
   const tones = {
     white: "bg-white border-stone-200",
-    brand: "border-transparent bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 text-white",
-    warn: "bg-amber-50 border-amber-200",
+    brand: "border-transparent bg-gradient-to-br from-brand-600 to-brand-800 text-white",
+    warn: "bg-brand-50 border-brand-200",
   };
   const body = (
     <div className={`h-full rounded-2xl border p-5 shadow-sm ${tones[tone]}`}>
       <div className="flex items-center justify-between">
-        <p className={`text-sm ${tone === "brand" ? "text-brand-100" : "text-stone-600"}`}>{label}</p>
-        <Icon size={18} aria-hidden="true" className={tone === "brand" ? "text-brand-100" : "text-stone-400"} />
+        <p className={`text-sm ${tone === "brand" ? "text-sky-100" : "text-stone-600"}`}>{label}</p>
+        <Icon size={18} aria-hidden="true" className={tone === "brand" ? "text-sky-100" : "text-stone-400"} />
       </div>
       <p className={`mt-2 font-display text-3xl font-bold ${tone === "brand" ? "text-white" : "text-ink"}`}>{value}</p>
-      {hint && <p className={`mt-1 text-xs ${tone === "brand" ? "text-brand-100" : "text-stone-500"}`}>{hint}</p>}
+      {hint && <p className={`mt-1 text-xs ${tone === "brand" ? "text-sky-100" : "text-stone-500"}`}>{hint}</p>}
     </div>
   );
   return to ? <Link to={to} className="block transition hover:-translate-y-0.5">{body}</Link> : body;
@@ -86,7 +86,7 @@ export default function AdminDashboardPage() {
                   <span className="font-semibold">{data.pledgesByStatus[status]}</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-stone-200">
-                  <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-indigo-500" style={{ width: `${(data.pledgesByStatus[status] / total) * 100}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700" style={{ width: `${(data.pledgesByStatus[status] / total) * 100}%` }} />
                 </div>
               </div>
             ))}

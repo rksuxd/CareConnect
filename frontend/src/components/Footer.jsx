@@ -9,14 +9,14 @@ export default function Footer() {
           <p className="flex items-center gap-2 font-display text-xl font-bold">
             <HandHeart size={22} aria-hidden="true" /> CareConnect
           </p>
-          <p className="mt-1 max-w-sm text-sm text-brand-100/80">
+          <p className="mt-1 max-w-sm text-sm text-sky-100/80">
             Charity donation and volunteer management. Every pledge is tracked until it reaches someone who needs it.
           </p>
         </div>
         <nav className="flex gap-6 text-sm font-medium" aria-label="Footer">
-          <Link to="/needs" className="text-brand-100 hover:text-white">Donate</Link>
-          <Link to="/shifts" className="text-brand-100 hover:text-white">Volunteer</Link>
-          <Link to="/login" className="text-brand-100 hover:text-white">Account</Link>
+          <Link to="/needs" className="text-sky-100 hover:text-white">Donate</Link>
+          <Link to="/shifts" className="text-sky-100 hover:text-white">Volunteer</Link>
+          <Link to="/login" className="text-sky-100 hover:text-white">Account</Link>
         </nav>
       </div>
     </footer>

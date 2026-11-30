@@ -11,12 +11,12 @@ export default function ProgressBar({ needed, pledged = 0, received = 0 }) {
       aria-valuenow={Math.min(pledged, needed)}
     >
       <div
-        className="absolute inset-y-0 left-0 rounded-full bg-brand-200 transition-[width] duration-500"
+        className="absolute inset-y-0 left-0 rounded-full bg-sky-200 transition-[width] duration-500"
         style={{ width: `${percent(pledged)}%` }}
       />
       <div
         className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
-        style={{ width: `${percent(received)}%`, backgroundImage: "linear-gradient(90deg, #0d9488, #6366f1)" }}
+        style={{ width: `${percent(received)}%`, backgroundImage: "linear-gradient(90deg, #e10600, #b80500)" }}
       />
     </div>
   );

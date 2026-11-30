@@ -100,7 +100,7 @@ export default function NeedsPage() {
             {needs.map((need) => (
               <Link key={need.id} to={`/needs/${need.id}`} className="card card-link flex flex-col">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-indigo-100 text-brand-800">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-sky-200 text-brand-800">
                     <CategoryIcon slug={need.category_slug} />
                   </span>
                   <StatusBadge status={need.priority} />

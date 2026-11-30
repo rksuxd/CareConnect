@@ -2,7 +2,7 @@ const STYLES = {
   // Pledge lifecycle
   Pending: "bg-amber-50 text-amber-800 ring-amber-200",
   Approved: "bg-sky-50 text-sky-800 ring-sky-200",
-  Received: "bg-indigo-50 text-indigo-800 ring-indigo-200",
+  Received: "bg-sky-50 text-sky-800 ring-sky-200",
   Distributed: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   Declined: "bg-red-50 text-red-800 ring-red-200",
   Cancelled: "bg-stone-100 text-stone-700 ring-stone-200",

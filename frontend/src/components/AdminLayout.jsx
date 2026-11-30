@@ -25,7 +25,7 @@ export default function AdminLayout() {
             end={end}
             className={({ isActive }) =>
               `flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                isActive ? "bg-white text-ink shadow-md" : "text-brand-100 hover:bg-white/10"
+                isActive ? "bg-white text-ink shadow-md" : "text-sky-100 hover:bg-white/10"
               }`
             }
           >

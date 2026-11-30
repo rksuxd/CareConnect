@@ -17,7 +17,7 @@ export default function Modal({ title, onClose, children, wide = false }) {
       aria-label={title}
     >
       <div className={`my-10 w-full ${wide ? "max-w-3xl" : "max-w-lg"} overflow-hidden rounded-3xl bg-white shadow-2xl`}>
-        <div className="h-1.5" style={{ backgroundImage: "linear-gradient(90deg, #0d9488, #6366f1, #fb7185)" }} />
+        <div className="h-1.5" style={{ backgroundImage: "linear-gradient(90deg, #e10600, #6f9cbd, #dce9f2)" }} />
         <div className="p-6">
           <div className="mb-4 flex items-start justify-between gap-4">
             <h2 className="font-display text-xl font-bold text-ink">{title}</h2>

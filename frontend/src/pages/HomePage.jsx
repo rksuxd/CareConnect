@@ -29,7 +29,7 @@ export default function HomePage() {
         className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-white shadow-xl shadow-ink/20 md:px-14 md:py-20"
         style={{
           backgroundImage:
-            "radial-gradient(38rem 22rem at 85% 10%, rgba(251,113,133,0.45), transparent 65%), radial-gradient(34rem 24rem at 10% 110%, rgba(45,212,191,0.35), transparent 65%), linear-gradient(135deg, #1e1b4b 0%, #134e4a 70%, #0f766e 100%)",
+            "radial-gradient(38rem 22rem at 85% 10%, rgba(225,6,0,0.5), transparent 65%), radial-gradient(34rem 24rem at 10% 110%, rgba(111,156,189,0.4), transparent 65%), linear-gradient(135deg, #101a24 0%, #1a2b3c 70%, #2c4b66 100%)",
         }}
       >
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]">
@@ -37,7 +37,7 @@ export default function HomePage() {
             <h1 className="max-w-2xl font-display text-4xl font-extrabold leading-[1.05] md:text-6xl">
               Give what is needed, where it is needed.
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-8 text-brand-100">
+            <p className="mt-5 max-w-lg text-lg leading-8 text-sky-100">
               See the charity's current needs, pledge your donation online, and follow it until it reaches the people it is meant for.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -58,7 +58,7 @@ export default function HomePage() {
               aria-label={`Most needed right now: ${featured.item_name}`}
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-brand-100">Most needed right now</p>
+                <p className="text-sm font-medium text-sky-100">Most needed right now</p>
                 <StatusBadge status={featured.priority} />
               </div>
               <div className="mt-4 flex items-center gap-3">
@@ -70,8 +70,8 @@ export default function HomePage() {
               <div className="mt-6">
                 <ProgressBar needed={featured.quantity_needed} pledged={featured.quantity_pledged} received={featured.quantity_received} />
               </div>
-              <p className="mt-3 text-sm text-brand-100">
-                <span className="font-display text-3xl font-bold text-white">{featured.remaining}</span>{" "}
+              <p className="mt-3 text-sm text-sky-100">
+                <span className="page-title text-white">{featured.remaining}</span>{" "}
                 {featured.unit} still needed of {featured.quantity_needed}
               </p>
             </Link>
@@ -86,7 +86,7 @@ export default function HomePage() {
             <div key={title} className="card relative overflow-hidden">
               <div
                 className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md shadow-brand-700/25"
-                style={{ backgroundImage: ["var(--gradient-brand)", "linear-gradient(135deg,#6366f1,#4338ca)", "var(--gradient-warm)"][index] }}
+                style={{ backgroundImage: ["var(--gradient-brand)", "linear-gradient(135deg,#6f9cbd,#2c4b66)", "var(--gradient-warm)"][index] }}
               >
                 <Icon size={22} aria-hidden="true" />
               </div>
@@ -107,7 +107,7 @@ export default function HomePage() {
             {needs.map((need) => (
               <Link key={need.id} to={`/needs/${need.id}`} className="card card-link">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-100 to-indigo-100 text-brand-800">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-sky-200 text-brand-800">
                     <CategoryIcon slug={need.category_slug} />
                   </span>
                   <StatusBadge status={need.priority} />
@@ -125,7 +125,7 @@ export default function HomePage() {
 
       <section
         className="flex flex-wrap items-center justify-between gap-5 rounded-3xl p-8 md:p-10"
-        style={{ backgroundImage: "linear-gradient(120deg, #ccfbf1 0%, #e0e7ff 55%, #ffe4e6 100%)" }}
+        style={{ backgroundImage: "linear-gradient(120deg, #dce9f2 0%, #f7f6f1 60%, #fdd9d6 100%)" }}
       >
         <div>
           <h2 className="font-display text-2xl font-bold text-ink md:text-3xl">Prefer to give your time?</h2>

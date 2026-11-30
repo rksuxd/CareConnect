@@ -40,7 +40,7 @@ export default function LifecycleSteps({ status }) {
             {index < STEPS.length - 1 && (
               <span
                 className={`mx-2 mb-6 h-1 flex-1 rounded-full ${index < current ? "" : "bg-stone-200"}`}
-                style={index < current ? { backgroundImage: "linear-gradient(90deg, #0d9488, #0f766e)" } : undefined}
+                style={index < current ? { backgroundImage: "linear-gradient(90deg, #e10600, #b80500)" } : undefined}
               />
             )}
           </li>
