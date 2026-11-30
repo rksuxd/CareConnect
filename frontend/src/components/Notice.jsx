@@ -1,6 +1,6 @@
 const STYLES = {
-  error: "border-red-200 bg-red-50 text-red-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  error: "border-brand-200 bg-brand-50 text-brand-800",
+  success: "border-sky-500 bg-sky-100 text-sky-800",
   info: "border-sky-200 bg-sky-50 text-sky-800",
 };
 

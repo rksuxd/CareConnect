@@ -144,7 +144,7 @@ export default function AdminVolunteersPage() {
                 <p className="font-medium">Why they want to volunteer</p>
                 <p className="mt-1 whitespace-pre-wrap text-stone-700">{review.motivation}</p>
               </div>
-              <p className="rounded-lg bg-emerald-50 p-3 text-emerald-800">
+              <p className="rounded-lg bg-sky-100 p-3 text-sky-800">
                 Agreed to the code of conduct (version {review.code_version}) on {formatDate(review.agreed_at)}.
               </p>
             </div>

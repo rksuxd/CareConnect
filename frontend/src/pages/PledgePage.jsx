@@ -65,7 +65,7 @@ export default function PledgePage() {
               <div className="min-w-40 flex-1">
                 <h2 className="font-semibold">{item.item_name}</h2>
                 <p className="text-sm text-stone-500">Up to {item.remaining} {item.unit} needed</p>
-                <button type="button" className="mt-2 flex items-center gap-1 text-sm text-red-600" onClick={() => removeFromPledge(item.id)}>
+                <button type="button" className="mt-2 flex items-center gap-1 text-sm text-brand-600" onClick={() => removeFromPledge(item.id)}>
                   <Trash2 size={14} /> Remove
                 </button>
               </div>

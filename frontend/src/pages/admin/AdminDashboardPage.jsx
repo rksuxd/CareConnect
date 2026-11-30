@@ -103,7 +103,7 @@ export default function AdminDashboardPage() {
           </div>
           <p className="mt-3 page-title">{data.inventory.units} <span className="text-base font-normal text-stone-500">units across {data.inventory.items} items</span></p>
           {data.inventory.lowStock > 0 && (
-            <p className="mt-3 flex items-center gap-2 text-sm text-amber-700">
+            <p className="mt-3 flex items-center gap-2 text-sm text-brand-700">
               <AlertTriangle size={16} aria-hidden="true" /> {data.inventory.lowStock} item(s) at {data.inventory.lowStockLimit} units or fewer
             </p>
           )}

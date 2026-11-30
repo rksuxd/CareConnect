@@ -103,7 +103,7 @@ export default function PledgeDetailPage() {
       </section>
 
       {["Pending", "Approved"].includes(pledge.status) && (
-        <button onClick={cancel} className="btn btn-outline text-red-600">Cancel this pledge</button>
+        <button onClick={cancel} className="btn btn-outline text-brand-600">Cancel this pledge</button>
       )}
     </main>
   );

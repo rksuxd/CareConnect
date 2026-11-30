@@ -1,27 +1,34 @@
+// Only the three brand colors: red (needs attention or stopped), blue (in progress), solid dark blue (finished)
+const OUTLINE = "bg-paper text-sky-800 ring-sky-500";
+const ACTIVE = "bg-sky-100 text-sky-800 ring-sky-200";
+const DONE = "bg-sky-800 text-white ring-sky-800";
+const STOPPED = "bg-brand-50 text-brand-800 ring-brand-200";
+const MUTED = "bg-stone-100 text-stone-700 ring-stone-200";
+
 const STYLES = {
   // Pledge lifecycle
-  Pending: "bg-amber-50 text-amber-800 ring-amber-200",
-  Approved: "bg-sky-50 text-sky-800 ring-sky-200",
-  Received: "bg-sky-50 text-sky-800 ring-sky-200",
-  Distributed: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  Declined: "bg-red-50 text-red-800 ring-red-200",
-  Cancelled: "bg-stone-100 text-stone-700 ring-stone-200",
+  Pending: OUTLINE,
+  Approved: ACTIVE,
+  Received: "bg-sky-200 text-sky-800 ring-sky-500",
+  Distributed: DONE,
+  Declined: STOPPED,
+  Cancelled: MUTED,
   // Volunteer applications
-  Rejected: "bg-red-50 text-red-800 ring-red-200",
+  Rejected: STOPPED,
   // Shifts and signups
-  Scheduled: "bg-sky-50 text-sky-800 ring-sky-200",
-  Completed: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  "Signed Up": "bg-sky-50 text-sky-800 ring-sky-200",
-  Attended: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  "No Show": "bg-red-50 text-red-800 ring-red-200",
+  Scheduled: ACTIVE,
+  Completed: DONE,
+  "Signed Up": ACTIVE,
+  Attended: DONE,
+  "No Show": STOPPED,
   // Drives
-  Active: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  Planned: "bg-amber-50 text-amber-800 ring-amber-200",
-  Closed: "bg-stone-100 text-stone-700 ring-stone-200",
+  Active: DONE,
+  Planned: OUTLINE,
+  Closed: MUTED,
   // Priority
-  High: "bg-orange-50 text-orange-800 ring-orange-200",
-  Medium: "bg-amber-50 text-amber-800 ring-amber-200",
-  Low: "bg-stone-100 text-stone-700 ring-stone-200",
+  High: "bg-brand-100 text-brand-800 ring-brand-200",
+  Medium: ACTIVE,
+  Low: MUTED,
 };
 
 export default function StatusBadge({ status }) {
@@ -38,7 +45,7 @@ export default function StatusBadge({ status }) {
   return (
     <span
       className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
-        STYLES[status] || "bg-stone-100 text-stone-700 ring-stone-200"
+        STYLES[status] || MUTED
       }`}
     >
       {status}

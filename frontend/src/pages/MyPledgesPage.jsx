@@ -66,7 +66,7 @@ export default function MyPledgesPage() {
               <div className="mt-4 flex gap-3">
                 <Link to={`/my/pledges/${pledge.id}`} className="btn btn-outline btn-sm">View progress</Link>
                 {["Pending", "Approved"].includes(pledge.status) && (
-                  <button onClick={() => cancel(pledge.id)} className="btn btn-sm text-red-600 hover:bg-red-50">Cancel pledge</button>
+                  <button onClick={() => cancel(pledge.id)} className="btn btn-sm text-brand-600 hover:bg-brand-50">Cancel pledge</button>
                 )}
               </div>
             </article>

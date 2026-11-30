@@ -136,7 +136,7 @@ export default function AdminShiftsPage() {
                       <>
                         <button className="btn btn-outline btn-sm" onClick={() => openEdit(shift)}>Edit</button>
                         {shift.shift_date <= today && <button className="btn btn-primary btn-sm" onClick={() => setStatus(shift, "Completed")}>Complete</button>}
-                        <button className="btn btn-sm text-red-600 hover:bg-red-50" onClick={() => setStatus(shift, "Cancelled")}>Cancel</button>
+                        <button className="btn btn-sm text-brand-700 hover:bg-brand-50" onClick={() => setStatus(shift, "Cancelled")}>Cancel</button>
                       </>
                     )}
                   </div>

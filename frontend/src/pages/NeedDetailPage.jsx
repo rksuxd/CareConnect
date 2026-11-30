@@ -48,7 +48,8 @@ export default function NeedDetailPage() {
       </p>
 
       <div className="grid gap-8 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-[260px_1fr] md:p-10">
-        <div className="flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-sky-200 text-brand-700">           <CategoryIcon slug={need.category_slug} size={96} />
+        <div className="flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-sky-200 text-brand-700">
+          <CategoryIcon slug={need.category_slug} size={96} />
         </div>
 
         <section>

@@ -73,7 +73,7 @@ export default function AdminInventoryPage() {
                 <tr key={item.id} className="border-t border-stone-100">
                   <td className="p-3 font-medium">{item.name}</td>
                   <td className="p-3">{item.category_name || "None"}</td>
-                  <td className={`p-3 font-semibold ${item.quantity_on_hand <= 10 ? "text-amber-700" : ""}`}>{item.quantity_on_hand} {item.unit}</td>
+                  <td className={`p-3 font-semibold ${item.quantity_on_hand <= 10 ? "text-brand-700" : ""}`}>{item.quantity_on_hand} {item.unit}</td>
                   <td className="p-3">
                     <div className="flex gap-2">
                       <button className="btn btn-outline btn-sm" onClick={() => { setModalError(""); setAdjust({ item, type: "IN", quantity: 1, note: "" }); }}>Stock in</button>
@@ -96,7 +96,7 @@ export default function AdminInventoryPage() {
                 <tr key={m.id} className="border-t border-stone-100">
                   <td className="p-3">{formatDateTime(m.created_at)}</td>
                   <td className="p-3">{m.item_name}</td>
-                  <td className={`p-3 font-semibold ${m.type === "IN" ? "text-emerald-700" : "text-red-700"}`}>{m.type === "IN" ? "+" : "-"}{m.quantity} {m.unit}</td>
+                  <td className={`p-3 font-semibold ${m.type === "IN" ? "text-sky-800" : "text-brand-700"}`}>{m.type === "IN" ? "+" : "-"}{m.quantity} {m.unit}</td>
                   <td className="p-3">{m.note}{m.pledge_id ? ` (pledge #${m.pledge_id})` : ""}</td>
                   <td className="p-3">{m.actor_name}</td>
                 </tr>
