@@ -1,0 +1,53 @@
+// Emails every signed-up volunteer the day before their shift.
+// Runs once an hour while the server is up and never sends the same reminder twice.
+const db = require("../config/db");
+const { isConfigured } = require("./mailer");
+const notify = require("./notify");
+
+async function ensureSchema() {
+  await db.query(`CREATE TABLE IF NOT EXISTS email_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    to_email VARCHAR(190) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    kind VARCHAR(40) NULL,
+    status ENUM('Sent','Failed','Logged') NOT NULL,
+    error VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_log_created (created_at)
+  ) ENGINE=InnoDB`);
+
+  // Databases created before email support get the new column here
+  const [cols] = await db.query(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'shift_signups' AND COLUMN_NAME = 'reminder_sent_at'`
+  );
+  if (!cols.length) await db.query("ALTER TABLE shift_signups ADD COLUMN reminder_sent_at DATETIME NULL");
+}
+
+async function sendDueReminders() {
+  if (!isConfigured()) return;
+  const [due] = await db.query(
+    `SELECT ss.id, ss.user_id, ss.shift_id
+     FROM shift_signups ss JOIN shifts s ON s.id = ss.shift_id
+     WHERE ss.status = 'Signed Up' AND s.status = 'Scheduled'
+       AND ss.reminder_sent_at IS NULL
+       AND s.shift_date = DATE_ADD(CURDATE(), INTERVAL 1 DAY)`
+  );
+  for (const row of due) {
+    if (await notify.shiftReminder(row.shift_id, row.user_id)) {
+      await db.execute("UPDATE shift_signups SET reminder_sent_at = NOW() WHERE id = ?", [row.id]);
+    }
+  }
+}
+
+function start() {
+  ensureSchema()
+    .then(() => {
+      const run = () => sendDueReminders().catch((error) => console.error(`Reminder error: ${error.message}`));
+      setTimeout(run, 30 * 1000);
+      setInterval(run, 60 * 60 * 1000).unref();
+    })
+    .catch((error) => console.error(`Could not prepare email tables: ${error.message}`));
+}
+
+module.exports = { start, ensureSchema, sendDueReminders };

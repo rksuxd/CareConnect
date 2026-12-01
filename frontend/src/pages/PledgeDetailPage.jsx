@@ -48,7 +48,7 @@ export default function PledgeDetailPage() {
       <h1 className="page-title">Pledge #{pledge.id}</h1>
 
       {location.state?.justSubmitted && (
-        <Notice type="success">Thank you! Your pledge was submitted. The charity will review it and update the status here.</Notice>
+        <Notice type="success">Thank you! Your pledge was submitted. We will email you when the charity reviews it, and the status is always shown here.</Notice>
       )}
       <Notice type="error">{error}</Notice>
 

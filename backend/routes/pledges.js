@@ -5,6 +5,7 @@ const { HttpError, handleError } = require("../utils/httpError");
 const { withTransaction } = require("../utils/tx");
 const { adjustStock, inventoryIdForNeed } = require("../utils/inventory");
 const { todayStr, isDateString } = require("../utils/dates");
+const notify = require("../utils/notify");
 const router = express.Router();
 
 const COUNTED = "('Pending','Approved','Received','Distributed')";
@@ -103,6 +104,7 @@ router.post("/", authenticate, async (req, res) => {
       return pledge.insertId;
     });
 
+    notify.pledgeSubmitted(pledgeId);
     res.status(201).json({ id: pledgeId });
   } catch (error) {
     handleError(res, error, "Unable to submit pledge");
@@ -211,6 +213,7 @@ router.patch("/admin/:id/status", authenticate, requireAdmin, async (req, res) =
       ]);
     });
 
+    notify.pledgeStatus(req.params.id, status, note);
     res.json({ message: `Pledge marked ${status}` });
   } catch (error) {
     handleError(res, error, "Unable to update pledge");

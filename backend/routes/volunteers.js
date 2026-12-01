@@ -3,6 +3,7 @@ const db = require("../config/db");
 const { authenticate, requireAdmin } = require("../middleware/auth");
 const { HttpError, handleError } = require("../utils/httpError");
 const { withTransaction } = require("../utils/tx");
+const notify = require("../utils/notify");
 const router = express.Router();
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -71,6 +72,7 @@ router.post("/apply", authenticate, async (req, res) => {
         [req.user.id, phone, JSON.stringify(availability), skills, motivation, codeVersion]
       );
     }
+    notify.applicationSubmitted(req.user.id);
     res.status(201).json({ message: "Application submitted" });
   } catch (error) {
     handleError(res, error, "Unable to submit application");
@@ -116,10 +118,16 @@ router.patch("/applications/:id", authenticate, requireAdmin, async (req, res) =
     const adminNote = String(req.body.admin_note || "").trim().slice(0, 500) || null;
     if (!["Approved", "Rejected"].includes(status)) throw new HttpError(400, "Choose approve or reject");
 
+    let applicantId = null;
+    let previousStatus = null;
+    let cancelledShifts = [];
+
     await withTransaction(async (conn) => {
       const [rows] = await conn.execute("SELECT * FROM volunteer_applications WHERE id = ? FOR UPDATE", [req.params.id]);
       if (!rows.length) throw new HttpError(404, "Application not found");
       if (rows[0].status === status) throw new HttpError(400, `Application is already ${status.toLowerCase()}`);
+      applicantId = rows[0].user_id;
+      previousStatus = rows[0].status;
 
       await conn.execute(
         "UPDATE volunteer_applications SET status = ?, admin_note = ?, reviewed_by = ?, reviewed_at = NOW() WHERE id = ?",
@@ -127,6 +135,12 @@ router.patch("/applications/:id", authenticate, requireAdmin, async (req, res) =
       );
 
       if (status === "Rejected") {
+        // Remember which shifts are released so the volunteer can be told
+        [cancelledShifts] = await conn.execute(
+          `SELECT s.title, s.shift_date FROM shift_signups ss JOIN shifts s ON s.id = ss.shift_id
+           WHERE ss.user_id = ? AND ss.status = 'Signed Up' AND s.status = 'Scheduled' AND s.shift_date >= CURDATE()`,
+          [rows[0].user_id]
+        );
         // A volunteer who is no longer approved loses their upcoming signups
         await conn.execute(
           `UPDATE shift_signups SET status = 'Cancelled'
@@ -136,6 +150,7 @@ router.patch("/applications/:id", authenticate, requireAdmin, async (req, res) =
         );
       }
     });
+    notify.applicationDecision(applicantId, status, adminNote, { previousStatus, cancelledShifts });
     res.json({ message: `Application ${status.toLowerCase()}` });
   } catch (error) {
     handleError(res, error, "Unable to update application");

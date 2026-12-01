@@ -4,6 +4,7 @@ const { authenticate, optionalAuth, requireAdmin } = require("../middleware/auth
 const { HttpError, handleError } = require("../utils/httpError");
 const { withTransaction } = require("../utils/tx");
 const { isDateString, isTimeString } = require("../utils/dates");
+const notify = require("../utils/notify");
 const router = express.Router();
 
 const FILLED = `(SELECT COUNT(*) FROM shift_signups ss WHERE ss.shift_id = s.id AND ss.status IN ('Signed Up','Attended'))`;
@@ -137,8 +138,9 @@ router.post("/", authenticate, requireAdmin, async (req, res) => {
 router.put("/:id", authenticate, requireAdmin, async (req, res) => {
   try {
     const s = parseShift(req.body);
+    let notifyIds = [];
     await withTransaction(async (conn) => {
-      const [rows] = await conn.execute(`SELECT s.status, ${FILLED} AS filled FROM shifts s WHERE s.id = ? FOR UPDATE`, [req.params.id]);
+      const [rows] = await conn.execute(`SELECT s.*, ${FILLED} AS filled FROM shifts s WHERE s.id = ? FOR UPDATE`, [req.params.id]);
       if (!rows.length) throw new HttpError(404, "Shift not found");
       if (rows[0].status !== "Scheduled") throw new HttpError(400, "Only scheduled shifts can be edited");
       if (s.capacity < rows[0].filled) {
@@ -149,7 +151,22 @@ router.put("/:id", authenticate, requireAdmin, async (req, res) => {
                 start_time = ?, end_time = ?, capacity = ? WHERE id = ?`,
         [s.drive_id, s.title, s.description, s.location, s.shift_date, s.start_time, s.end_time, s.capacity, req.params.id]
       );
+
+      // Tell signed-up volunteers when the date, time or place changed
+      const old = rows[0];
+      const dateChanged = String(old.shift_date).slice(0, 10) !== s.shift_date;
+      const changed =
+        dateChanged ||
+        String(old.start_time).slice(0, 5) !== s.start_time ||
+        String(old.end_time).slice(0, 5) !== s.end_time ||
+        old.location !== s.location;
+      if (changed) {
+        if (dateChanged) await conn.execute("UPDATE shift_signups SET reminder_sent_at = NULL WHERE shift_id = ?", [req.params.id]);
+        const [signed] = await conn.execute("SELECT user_id FROM shift_signups WHERE shift_id = ? AND status = 'Signed Up'", [req.params.id]);
+        notifyIds = signed.map((row) => row.user_id);
+      }
     });
+    if (notifyIds.length) notify.shiftUpdated(req.params.id, notifyIds);
     res.json({ message: "Shift updated" });
   } catch (error) {
     handleError(res, error, "Unable to update shift");
@@ -162,6 +179,7 @@ router.patch("/:id/status", authenticate, requireAdmin, async (req, res) => {
     const { status } = req.body;
     if (!["Completed", "Cancelled"].includes(status)) throw new HttpError(400, "Invalid shift status");
 
+    let cancelledUserIds = [];
     await withTransaction(async (conn) => {
       const [rows] = await conn.execute(
         "SELECT status, shift_date > CURDATE() AS is_future FROM shifts WHERE id = ? FOR UPDATE",
@@ -175,10 +193,13 @@ router.patch("/:id/status", authenticate, requireAdmin, async (req, res) => {
         // Anyone not marked present is recorded as a no-show so every signup is accounted for
         await conn.execute("UPDATE shift_signups SET status = 'No Show' WHERE shift_id = ? AND status = 'Signed Up'", [req.params.id]);
       } else {
+        const [signed] = await conn.execute("SELECT user_id FROM shift_signups WHERE shift_id = ? AND status = 'Signed Up'", [req.params.id]);
+        cancelledUserIds = signed.map((row) => row.user_id);
         await conn.execute("UPDATE shift_signups SET status = 'Cancelled' WHERE shift_id = ? AND status = 'Signed Up'", [req.params.id]);
       }
       await conn.execute("UPDATE shifts SET status = ? WHERE id = ?", [status, req.params.id]);
     });
+    if (cancelledUserIds.length) notify.shiftCancelled(req.params.id, cancelledUserIds);
     res.json({ message: `Shift ${status.toLowerCase()}` });
   } catch (error) {
     handleError(res, error, "Unable to update shift");
@@ -232,11 +253,12 @@ router.post("/:id/signup", authenticate, async (req, res) => {
       if (filled >= shift.capacity) throw new HttpError(400, "This shift is full");
 
       if (existing.length) {
-        await conn.execute("UPDATE shift_signups SET status = 'Signed Up', hours = NULL, checked_in_at = NULL WHERE id = ?", [existing[0].id]);
+        await conn.execute("UPDATE shift_signups SET status = 'Signed Up', hours = NULL, checked_in_at = NULL, reminder_sent_at = NULL WHERE id = ?", [existing[0].id]);
       } else {
         await conn.execute("INSERT INTO shift_signups (shift_id, user_id) VALUES (?, ?)", [shift.id, req.user.id]);
       }
     });
+    notify.shiftSignup(req.params.id, req.user.id);
     res.status(201).json({ message: "You are signed up" });
   } catch (error) {
     handleError(res, error, "Unable to sign up for shift");
@@ -253,6 +275,7 @@ router.delete("/:id/signup", authenticate, async (req, res) => {
       [req.params.id, req.user.id]
     );
     if (!result.affectedRows) throw new HttpError(400, "There is no active signup to cancel");
+    notify.signupCancelled(req.params.id, req.user.id);
     res.json({ message: "Signup cancelled" });
   } catch (error) {
     handleError(res, error, "Unable to cancel signup");

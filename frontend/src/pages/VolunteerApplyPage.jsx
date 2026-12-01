@@ -73,7 +73,7 @@ export default function VolunteerApplyPage() {
           </div>
           <p className="text-sm text-stone-600">Submitted {formatDate(application.created_at)}. You agreed to code of conduct version {application.code_version}.</p>
           {application.status === "Pending" && (
-            <Notice type="info">Your application is being reviewed. We will check your availability and get back to you.</Notice>
+            <Notice type="info">Your application is being reviewed. We will check your availability and email you when a decision is made.</Notice>
           )}
           {application.status === "Approved" && (
             <>

@@ -1,4 +1,3 @@
--- Active: 1793637248398@@127.0.0.1@3306@careconnect
 -- CareConnect schema (MySQL 8 or MariaDB 10.5+)
 -- Run with: npm run db:setup  (creates the database, tables and demo data)
 
@@ -154,8 +153,21 @@ CREATE TABLE IF NOT EXISTS shift_signups (
   status ENUM('Signed Up','Attended','No Show','Cancelled') NOT NULL DEFAULT 'Signed Up',
   checked_in_at DATETIME NULL,
   hours DECIMAL(4,2) NULL,
+  reminder_sent_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_signup (shift_id, user_id),
   CONSTRAINT fk_signups_shift FOREIGN KEY (shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
   CONSTRAINT fk_signups_user FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- Every email the system tries to send (Sent, Failed, or Logged when SMTP is not configured)
+CREATE TABLE IF NOT EXISTS email_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  to_email VARCHAR(190) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  kind VARCHAR(40) NULL,
+  status ENUM('Sent','Failed','Logged') NOT NULL,
+  error VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_email_log_created (created_at)
 ) ENGINE=InnoDB;

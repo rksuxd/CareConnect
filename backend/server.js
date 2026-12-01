@@ -16,20 +16,16 @@ const inventoryRoutes = require("./routes/inventory");
 const volunteerRoutes = require("./routes/volunteers");
 const shiftRoutes = require("./routes/shifts");
 const adminRoutes = require("./routes/admin");
+const reminders = require("./utils/reminders");
 
 const app = express();
 
-/*app.use(cors({ origin: process.env.CLIENT_URL }));*/
-app.use(cors({
-  origin: /^http:\/\/localhost:\d+$/,
-  credentials: true
-}));
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (req, res) => {
   res.json({ message: "CareConnect API is running" });
 });
-
 
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -48,4 +44,5 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  reminders.start();
 });
