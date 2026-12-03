@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing. Copy .env.example to .env and set it.");
@@ -19,6 +20,11 @@ const adminRoutes = require("./routes/admin");
 const reminders = require("./utils/reminders");
 
 const app = express();
+
+// Behind a proxy or host (Render, Railway, Nginx and so on) set TRUST_PROXY=1 so rate limits
+// count each visitor's real address instead of the proxy's
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+app.use(helmet());
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json({ limit: "100kb" }));

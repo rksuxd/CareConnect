@@ -16,6 +16,18 @@ async function ensureSchema() {
     INDEX idx_email_log_created (created_at)
   ) ENGINE=InnoDB`);
 
+  await db.query(`CREATE TABLE IF NOT EXISTS password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_reset_token (token_hash),
+    INDEX idx_reset_user (user_id),
+    CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`);
+
   // Databases created before email support get the new column here
   const [cols] = await db.query(
     `SELECT COLUMN_NAME FROM information_schema.COLUMNS

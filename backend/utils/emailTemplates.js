@@ -275,7 +275,31 @@ function shiftReminder(user, shift) {
   });
 }
 
+// ---------- Accounts ----------
+
+function passwordReset(user, token, minutes) {
+  return render({
+    subject: "Reset your CareConnect password",
+    heading: "Reset your password",
+    intro: `Hi ${user.full_name}, we got a request to reset the password for your CareConnect account. Use the button below to choose a new one. The link works once and expires in ${minutes} minutes.`,
+    outro: "If you did not ask for this, you can ignore this email. Your password will stay the same.",
+    cta: { label: "Choose a new password", url: `${clientUrl()}/reset-password?token=${encodeURIComponent(token)}` },
+  });
+}
+
+function passwordChanged(user) {
+  return render({
+    subject: "Your CareConnect password was changed",
+    heading: "Your password was changed",
+    intro: `Hi ${user.full_name}, the password for your CareConnect account was just changed.`,
+    outro: "If this was not you, reset your password again right away and contact the charity.",
+    cta: { label: "Reset your password", url: `${clientUrl()}/forgot-password` },
+  });
+}
+
 module.exports = {
+  passwordReset,
+  passwordChanged,
   pledgeSubmitted,
   pledgeStatus,
   adminNewPledge,

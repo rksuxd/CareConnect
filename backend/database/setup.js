@@ -42,7 +42,7 @@ async function main() {
     insert("INSERT INTO users (full_name, email, password_hash, role, phone) VALUES (?,?,?,?,?)", [
       name, email, await hash(password), role, phone,
     ]);
-  const admin = await makeUser("Care Admin", "admin@careconnect.test", "Admin123!", "admin");
+  const admin = await makeUser("Care Admin", "careconnect.adminuser@gmail.com", "newPasswordAdmin123!", "admin");
   const maria = await makeUser("Maria Santos", "donor@careconnect.test", "Password123!", "member", "0917 000 1111");
   const juan = await makeUser("Juan Dela Cruz", "juan@careconnect.test", "Password123!");
   const ana = await makeUser("Ana Reyes", "volunteer@careconnect.test", "Password123!", "member", "0917 000 2222");

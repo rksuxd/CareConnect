@@ -9,6 +9,8 @@ import NeedDetailPage from "./pages/NeedDetailPage";
 import PledgePage from "./pages/PledgePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import MyPledgesPage from "./pages/MyPledgesPage";
 import PledgeDetailPage from "./pages/PledgeDetailPage";
 import VolunteerApplyPage from "./pages/VolunteerApplyPage";
@@ -35,6 +37,8 @@ function AppLayout() {
         <Route path="/pledge" element={<PledgePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/shifts" element={<ShiftsPage />} />
 
         <Route path="/my/pledges" element={<ProtectedRoute><MyPledgesPage /></ProtectedRoute>} />

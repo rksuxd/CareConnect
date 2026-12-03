@@ -1,12 +1,18 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const db = require("../config/db");
 const { authenticate } = require("../middleware/auth");
+const { loginLimiter, registerLimiter, forgotLimiter, forgotEmailLimiter, resetLimiter } = require("../middleware/rateLimit");
+const { withTransaction } = require("../utils/tx");
+const notify = require("../utils/notify");
 const { HttpError, handleError } = require("../utils/httpError");
 const router = express.Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_MINUTES = 60;
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 
 function signToken(user) {
   return jwt.sign({ id: user.id, role: user.role, name: user.full_name }, process.env.JWT_SECRET, {
@@ -19,7 +25,7 @@ function publicUser(user) {
 }
 
 // POST /api/auth/register
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
   try {
     const full_name = String(req.body.full_name || "").trim();
     const email = String(req.body.email || "").trim().toLowerCase();
@@ -47,7 +53,7 @@ router.post("/register", async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
     const password = String(req.body.password || "");
@@ -60,6 +66,61 @@ router.post("/login", async (req, res) => {
     res.json({ token: signToken(user), user: publicUser(user) });
   } catch (error) {
     handleError(res, error, "Unable to log in");
+  }
+});
+
+// POST /api/auth/forgot-password
+// Always answers the same way, so nobody can use it to find out which emails have accounts
+router.post("/forgot-password", forgotLimiter, forgotEmailLimiter, async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email address");
+
+    const [rows] = await db.execute("SELECT id FROM users WHERE email = ?", [email]);
+    if (rows.length) {
+      const userId = rows[0].id;
+      const token = crypto.randomBytes(32).toString("hex");
+      // Only the newest link works
+      await db.execute("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL", [userId]);
+      await db.execute(
+        "INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))",
+        [userId, hashToken(token), RESET_MINUTES]
+      );
+      notify.passwordReset(userId, token, RESET_MINUTES);
+    }
+
+    res.json({ message: "If an account exists for that email, we sent a link to reset the password." });
+  } catch (error) {
+    handleError(res, error, "Unable to send the reset link");
+  }
+});
+
+// POST /api/auth/reset-password
+router.post("/reset-password", resetLimiter, async (req, res) => {
+  try {
+    const token = String(req.body.token || "");
+    const password = String(req.body.password || "");
+    if (!token) throw new HttpError(400, "This reset link is not valid");
+    if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
+
+    const password_hash = await bcrypt.hash(password, 10);
+    const userId = await withTransaction(async (conn) => {
+      const [rows] = await conn.execute(
+        `SELECT id, user_id FROM password_resets
+         WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() FOR UPDATE`,
+        [hashToken(token)]
+      );
+      if (!rows.length) throw new HttpError(400, "This reset link is invalid or has expired. Please request a new one.");
+
+      await conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash, rows[0].user_id]);
+      await conn.execute("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL", [rows[0].user_id]);
+      return rows[0].user_id;
+    });
+
+    notify.passwordChanged(userId);
+    res.json({ message: "Your password was changed. You can log in now." });
+  } catch (error) {
+    handleError(res, error, "Unable to reset the password");
   }
 });
 
