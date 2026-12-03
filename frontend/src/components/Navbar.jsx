@@ -31,7 +31,8 @@ export default function Navbar({ pledgeCount = 0 }) {
     navigate("/");
   }
 
-  const links = (
+  // Administrators only see the admin workspace, so the public tabs are hidden for them
+  const links = isAdmin ? null : (
     <>
       <NavLink to="/" end className={linkClass} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/needs" className={linkClass} onClick={() => setOpen(false)}>Current needs</NavLink>
@@ -39,16 +40,13 @@ export default function Navbar({ pledgeCount = 0 }) {
       {user && (
         <NavLink to="/my/pledges" className={linkClass} onClick={() => setOpen(false)}>My pledges</NavLink>
       )}
-      {isAdmin && (
-        <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</NavLink>
-      )}
     </>
   );
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/60 bg-white/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
-        <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-extrabold text-ink">
+        <Link to={isAdmin ? "/admin" : "/"} className="flex items-center gap-2.5 font-display text-2xl font-extrabold text-ink">
           <span
             className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md shadow-brand-700/30"
             style={{ backgroundImage: "var(--gradient-brand)" }}
@@ -58,9 +56,10 @@ export default function Navbar({ pledgeCount = 0 }) {
           CareConnect
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{links}</nav>
+        {!isAdmin && <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{links}</nav>}
 
         <div className="flex items-center gap-2">
+          {!isAdmin && (
           <Link to="/pledge" className="relative rounded-full p-2.5 text-stone-700 transition hover:bg-white hover:shadow-sm" aria-label="My pledge basket">
             <ShoppingBasket size={21} />
             {pledgeCount > 0 && (
@@ -72,9 +71,10 @@ export default function Navbar({ pledgeCount = 0 }) {
               </span>
             )}
           </Link>
+          )}
 
           {user ? (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className={`items-center gap-2 ${isAdmin ? "flex" : "hidden md:flex"}`}>
               <Avatar name={user.full_name} />
               <span className="text-sm font-medium text-stone-700">{user.full_name.split(" ")[0]}</span>
               <button onClick={handleLogout} className="btn btn-outline btn-sm">
@@ -88,6 +88,7 @@ export default function Navbar({ pledgeCount = 0 }) {
             </div>
           )}
 
+          {!isAdmin && (
           <button
             className="rounded-full p-2 hover:bg-white md:hidden"
             onClick={() => setOpen(!open)}
@@ -96,10 +97,11 @@ export default function Navbar({ pledgeCount = 0 }) {
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
+          )}
         </div>
       </div>
 
-      {open && (
+      {open && !isAdmin && (
         <div className="space-y-2 border-t border-stone-200/70 bg-white px-5 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile">{links}</nav>
           <div className="flex gap-2 pt-2">
