@@ -48,4 +48,33 @@ const resetLimiter = limiter({
   message: "Too many attempts. Please wait 15 minutes and try again.",
 });
 
-module.exports = { loginLimiter, registerLimiter, forgotLimiter, forgotEmailLimiter, resetLimiter };
+const verifyLimiter = limiter({
+  windowMinutes: 15,
+  max: 20,
+  message: "Too many attempts. Please wait 15 minutes and try again.",
+});
+
+const resendLimiter = limiter({
+  windowMinutes: 15,
+  max: 5,
+  message: "Too many requests. Please wait 15 minutes and try again.",
+});
+
+// One inbox can only be sent about 3 verification emails an hour, whoever is asking
+const resendEmailLimiter = limiter({
+  windowMinutes: 60,
+  max: 3,
+  keyGenerator: (req) => `email:${String(req.body?.email || "").trim().toLowerCase()}`,
+  message: "A verification email was already sent to this address. Please check your inbox and spam folder, or try again in an hour.",
+});
+
+module.exports = {
+  loginLimiter,
+  registerLimiter,
+  forgotLimiter,
+  forgotEmailLimiter,
+  resetLimiter,
+  verifyLimiter,
+  resendLimiter,
+  resendEmailLimiter,
+};

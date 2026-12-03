@@ -24,11 +24,10 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+    // A new account must confirm its email address before it can log in, so nobody is logged in here
   async function register(payload) {
     const { data } = await api.post("/auth/register", payload);
-    localStorage.setItem("cc_token", data.token);
-    setUser(data.user);
-    return data.user;
+    return data;
   }
 
   function logout() {

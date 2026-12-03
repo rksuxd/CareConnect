@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { errorMessage } from "../services/api";
+import { errorCode, errorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import Notice from "../components/Notice";
+import ResendVerification from "../components/ResendVerification";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -11,17 +12,20 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [unverified, setUnverified] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setSubmitting(true);
     setError("");
+    setUnverified(false);
     try {
       const user = await login(email, password);
       navigate(location.state?.from || (user.role === "admin" ? "/admin" : "/"), { replace: true });
     } catch (err) {
       setError(errorMessage(err, "Unable to log in."));
+      setUnverified(errorCode(err) === "EMAIL_NOT_VERIFIED");
     } finally {
       setSubmitting(false);
     }
@@ -44,6 +48,7 @@ export default function LoginPage() {
           <input id="password" type="password" required autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <Notice type="error">{error}</Notice>
+        {unverified && <ResendVerification email={email.trim().toLowerCase()} />}
         <button type="submit" disabled={submitting} className="btn btn-primary w-full py-3">
           {submitting ? "Logging in..." : "Log in"}
         </button>

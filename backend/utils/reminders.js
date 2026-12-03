@@ -28,6 +28,29 @@ async function ensureSchema() {
     CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`);
 
+  await db.query(`CREATE TABLE IF NOT EXISTS email_verifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_verification_token (token_hash),
+    INDEX idx_verification_user (user_id),
+    CONSTRAINT fk_verifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`);
+
+  // Databases created before email verification get the new column here. Everyone who already
+  // has an account is marked verified once, so nobody is locked out by the upgrade.
+  const [verifiedCol] = await db.query(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'email_verified_at'`
+  );
+  if (!verifiedCol.length) {
+    await db.query("ALTER TABLE users ADD COLUMN email_verified_at DATETIME NULL");
+    await db.query("UPDATE users SET email_verified_at = NOW() WHERE email_verified_at IS NULL");
+  }
+
   // Databases created before email support get the new column here
   const [cols] = await db.query(
     `SELECT COLUMN_NAME FROM information_schema.COLUMNS

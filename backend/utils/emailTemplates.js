@@ -276,6 +276,15 @@ function shiftReminder(user, shift) {
 }
 
 // ---------- Accounts ----------
+function verifyEmail(user, token, hours) {
+  return render({
+    subject: "Confirm your email for CareConnect",
+    heading: "Confirm your email address",
+    intro: `Hi ${user.full_name}, thank you for creating a CareConnect account. Please confirm that this is your email address. The link works once and expires in ${hours} hours.`,
+    outro: "If you did not create an account, you can ignore this email and nothing will happen.",
+    cta: { label: "Confirm my email", url: `${clientUrl()}/verify-email?token=${encodeURIComponent(token)}` },
+  });
+}
 
 function passwordReset(user, token, minutes) {
   return render({
@@ -298,6 +307,7 @@ function passwordChanged(user) {
 }
 
 module.exports = {
+  verifyEmail,  
   passwordReset,
   passwordChanged,
   pledgeSubmitted,

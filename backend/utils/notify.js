@@ -47,6 +47,12 @@ async function deliver(to, message, kind) {
   return sendMail({ to, kind, ...message });
 }
 
+const verifyEmail = safe(async (userId, token, hours) => {
+  const user = await loadUser(userId);
+  if (!user) return;
+  await deliver(user.email, t.verifyEmail(user, token, hours), "email_verification");
+});
+
 const passwordReset = safe(async (userId, token, minutes) => {
   const user = await loadUser(userId);
   if (!user) return;
@@ -121,6 +127,7 @@ async function shiftReminder(shiftId, userId) {
 }
 
 module.exports = {
+  verifyEmail,  
   passwordReset,
   passwordChanged,
   pledgeSubmitted,
