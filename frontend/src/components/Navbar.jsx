@@ -31,15 +31,13 @@ export default function Navbar({ pledgeCount = 0 }) {
     navigate("/");
   }
 
-  // Administrators only see the admin workspace, so the public tabs are hidden for them
-  const links = isAdmin ? null : (
+  // Show navigation tabs only when logged in as a member (admins use the admin sidebar)
+  const links = !user || isAdmin ? null : (
     <>
       <NavLink to="/" end className={linkClass} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/needs" className={linkClass} onClick={() => setOpen(false)}>Current needs</NavLink>
       <NavLink to="/shifts" className={linkClass} onClick={() => setOpen(false)}>Volunteer</NavLink>
-      {user && (
-        <NavLink to="/my/pledges" className={linkClass} onClick={() => setOpen(false)}>My pledges</NavLink>
-      )}
+      <NavLink to="/my/pledges" className={linkClass} onClick={() => setOpen(false)}>My pledges</NavLink>
     </>
   );
 
@@ -56,21 +54,21 @@ export default function Navbar({ pledgeCount = 0 }) {
           CareConnect
         </Link>
 
-        {!isAdmin && <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{links}</nav>}
+        {user && !isAdmin && <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{links}</nav>}
 
         <div className="flex items-center gap-2">
-          {!isAdmin && (
-          <Link to="/pledge" className="relative rounded-full p-2.5 text-stone-700 transition hover:bg-white hover:shadow-sm" aria-label="My pledge basket">
-            <ShoppingBasket size={21} />
-            {pledgeCount > 0 && (
-              <span
-                className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full px-1.5 text-center text-xs font-bold text-white"
-                style={{ backgroundImage: "var(--gradient-warm)" }}
-              >
-                {pledgeCount}
-              </span>
-            )}
-          </Link>
+          {user && !isAdmin && (
+            <Link to="/pledge" className="relative rounded-full p-2.5 text-stone-700 transition hover:bg-white hover:shadow-sm" aria-label="My pledge basket">
+              <ShoppingBasket size={21} />
+              {pledgeCount > 0 && (
+                <span
+                  className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full px-1.5 text-center text-xs font-bold text-white"
+                  style={{ backgroundImage: "var(--gradient-warm)" }}
+                >
+                  {pledgeCount}
+                </span>
+              )}
+            </Link>
           )}
 
           {user ? (
@@ -91,42 +89,34 @@ export default function Navbar({ pledgeCount = 0 }) {
               </button>
             </div>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="flex items-center gap-2">
+              <a href="/#about" className="hidden rounded-xl px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-white sm:inline-flex">About</a>
               <Link to="/login" className="btn btn-outline btn-sm">Log in</Link>
               <Link to="/register" className="btn btn-primary btn-sm">Sign up</Link>
             </div>
           )}
 
-          {!isAdmin && (
-          <button
-            className="rounded-full p-2 hover:bg-white md:hidden"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-            aria-expanded={open}
-          >
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          {user && !isAdmin && (
+            <button
+              className="rounded-full p-2 hover:bg-white md:hidden"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+              aria-expanded={open}
+            >
+              {open ? <X size={22} /> : <Menu size={22} />}
+            </button>
           )}
         </div>
       </div>
 
-      {open && !isAdmin && (
+      {open && user && !isAdmin && (
         <div className="space-y-2 border-t border-stone-200/70 bg-white px-5 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {links}
-            {user && (
-              <NavLink to="/account" className={linkClass} onClick={() => setOpen(false)}>My account</NavLink>
-            )}
+            <NavLink to="/account" className={linkClass} onClick={() => setOpen(false)}>My account</NavLink>
           </nav>
           <div className="flex gap-2 pt-2">
-            {user ? (
-              <button onClick={handleLogout} className="btn btn-outline btn-sm">Log out ({user.full_name.split(" ")[0]})</button>
-            ) : (
-              <>
-                <Link to="/login" onClick={() => setOpen(false)} className="btn btn-outline btn-sm">Log in</Link>
-                <Link to="/register" onClick={() => setOpen(false)} className="btn btn-primary btn-sm">Sign up</Link>
-              </>
-            )}
+            <button onClick={handleLogout} className="btn btn-outline btn-sm">Log out ({user.full_name.split(" ")[0]})</button>
           </div>
         </div>
       )}

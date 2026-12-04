@@ -52,11 +52,13 @@ app.use("/api", (req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-const frontendDist = path.join(__dirname, "../frontend/dist");
-app.use(express.static(frontendDist));
-app.get("*", (req, res) => {
-  res.sendFile(path.join(frontendDist, "index.html"));
-});
+if (!process.env.VERCEL) {
+  const frontendDist = path.join(__dirname, "../frontend/dist");
+  app.use(express.static(frontendDist));
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
 
 const PORT = Number(process.env.PORT) || 3000;
 

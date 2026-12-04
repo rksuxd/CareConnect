@@ -31,7 +31,7 @@ export default function LoginPage() {
     <main className="mx-auto max-w-md p-5 md:p-8">
       <form onSubmit={handleSubmit} className="card space-y-4 border-t-4 border-t-brand-600">
         <h1 className="page-title">Welcome back</h1>
-        {location.state?.from && <Notice type="info">Please log in to continue.</Notice>}
+        {location.state?.from && location.state.from !== "/" && <Notice type="info">Please log in to continue.</Notice>}
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />

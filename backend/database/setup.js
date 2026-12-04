@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
 const bcrypt = require("bcryptjs");
+const { getDbConfig } = require("../config/db");
 
 const pad = (n) => String(n).padStart(2, "0");
 function day(offset) {
@@ -14,11 +15,17 @@ function day(offset) {
 }
 
 async function main() {
-  const dbName = process.env.DB_NAME || "careconnect";
-  const conn = await mysql.createConnection({
+  const cfg = getDbConfig() || {
     host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME || "careconnect",
+  };
+  const dbName = cfg.database || "careconnect";
+  const { database: _ignored, ...connConfig } = cfg;
+  const conn = await mysql.createConnection({
+    ...connConfig,
     multipleStatements: true,
   });
 
