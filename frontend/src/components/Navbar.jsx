@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { HandHeart, LogOut, Menu, ShoppingBasket, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -24,6 +24,8 @@ export default function Navbar({ pledgeCount = 0 }) {
   const { user, isAdmin, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isLanding = !user && pathname === "/";
 
   function handleLogout() {
     logout();
@@ -90,9 +92,20 @@ export default function Navbar({ pledgeCount = 0 }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <a href="/#about" className="hidden rounded-xl px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-white sm:inline-flex">About</a>
-              <Link to="/login" className="btn btn-outline btn-sm">Log in</Link>
-              <Link to="/register" className="btn btn-primary btn-sm">Sign up</Link>
+              <a
+                href="/#about"
+                className={`rounded-xl px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-white ${
+                  isLanding ? "inline-flex" : "hidden sm:inline-flex"
+                }`}
+              >
+                About
+              </a>
+              {!isLanding && (
+                <>
+                  <Link to="/login" className="btn btn-outline btn-sm whitespace-nowrap">Log in</Link>
+                  <Link to="/register" className="btn btn-primary btn-sm whitespace-nowrap">Sign up</Link>
+                </>
+              )}
             </div>
           )}
 
