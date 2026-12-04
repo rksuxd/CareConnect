@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { HandHeart } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 export default function Footer() {
+  const { user, isAdmin } = useAuth();
   return (
     <footer className="mt-20 text-white" style={{ backgroundImage: "var(--gradient-night)" }}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-10">
@@ -16,7 +18,7 @@ export default function Footer() {
         <nav className="flex gap-6 text-sm font-medium" aria-label="Footer">
           <Link to="/needs" className="text-sky-100 hover:text-white">Donate</Link>
           <Link to="/shifts" className="text-sky-100 hover:text-white">Volunteer</Link>
-          <Link to="/login" className="text-sky-100 hover:text-white">Account</Link>
+          <Link to={user ? (isAdmin ? "/admin" : "/account") : "/login"} className="text-sky-100 hover:text-white">Account</Link>
         </nav>
       </div>
     </footer>

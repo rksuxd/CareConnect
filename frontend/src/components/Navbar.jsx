@@ -75,8 +75,17 @@ export default function Navbar({ pledgeCount = 0 }) {
 
           {user ? (
             <div className={`items-center gap-2 ${isAdmin ? "flex" : "hidden md:flex"}`}>
-              <Avatar name={user.full_name} />
-              <span className="text-sm font-medium text-stone-700">{user.full_name.split(" ")[0]}</span>
+              {isAdmin ? (
+                <>
+                  <Avatar name={user.full_name} />
+                  <span className="text-sm font-medium text-stone-700">{user.full_name.split(" ")[0]}</span>
+                </>
+              ) : (
+                <Link to="/account" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-white hover:shadow-sm" aria-label="My account">
+                  <Avatar name={user.full_name} />
+                  <span className="text-sm font-medium text-stone-700">{user.full_name.split(" ")[0]}</span>
+                </Link>
+              )}
               <button onClick={handleLogout} className="btn btn-outline btn-sm">
                 <LogOut size={14} /> Log out
               </button>
@@ -103,7 +112,12 @@ export default function Navbar({ pledgeCount = 0 }) {
 
       {open && !isAdmin && (
         <div className="space-y-2 border-t border-stone-200/70 bg-white px-5 py-3 md:hidden">
-          <nav className="flex flex-col gap-1" aria-label="Mobile">{links}</nav>
+          <nav className="flex flex-col gap-1" aria-label="Mobile">
+            {links}
+            {user && (
+              <NavLink to="/account" className={linkClass} onClick={() => setOpen(false)}>My account</NavLink>
+            )}
+          </nav>
           <div className="flex gap-2 pt-2">
             {user ? (
               <button onClick={handleLogout} className="btn btn-outline btn-sm">Log out ({user.full_name.split(" ")[0]})</button>

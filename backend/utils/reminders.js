@@ -50,6 +50,12 @@ async function ensureSchema() {
     await db.query("ALTER TABLE users ADD COLUMN email_verified_at DATETIME NULL");
     await db.query("UPDATE users SET email_verified_at = NOW() WHERE email_verified_at IS NULL");
   }
+    // Databases created before account deletion get the new column here
+  const [deletedCol] = await db.query(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'deleted_at'`
+  );
+  if (!deletedCol.length) await db.query("ALTER TABLE users ADD COLUMN deleted_at DATETIME NULL");
 
   // Databases created before email support get the new column here
   const [cols] = await db.query(
@@ -75,14 +81,11 @@ async function sendDueReminders() {
   }
 }
 
+// The database is prepared by ensureSchema() before the server starts listening (see server.js)
 function start() {
-  ensureSchema()
-    .then(() => {
-      const run = () => sendDueReminders().catch((error) => console.error(`Reminder error: ${error.message}`));
-      setTimeout(run, 30 * 1000);
-      setInterval(run, 60 * 60 * 1000).unref();
-    })
-    .catch((error) => console.error(`Could not prepare email tables: ${error.message}`));
+  const run = () => sendDueReminders().catch((error) => console.error(`Reminder error: ${error.message}`));
+  setTimeout(run, 30 * 1000);
+  setInterval(run, 60 * 60 * 1000).unref();
 }
 
 module.exports = { start, ensureSchema, sendDueReminders };

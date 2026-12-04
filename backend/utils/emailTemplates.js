@@ -286,6 +286,15 @@ function verifyEmail(user, token, hours) {
   });
 }
 
+function accountDeleted(name) {
+  return render({
+    subject: "Your CareConnect account was deleted",
+    heading: "Your account was deleted",
+    intro: `Hi ${name}, your CareConnect account was deleted as you asked. Your name, email address, phone number and volunteer application were removed, and your open pledges and shift signups were cancelled.`,
+    outro: "Thank you for the help you gave. You are always welcome to create a new account and join us again.",
+  });
+}
+
 function passwordReset(user, token, minutes) {
   return render({
     subject: "Reset your CareConnect password",
@@ -307,6 +316,7 @@ function passwordChanged(user) {
 }
 
 module.exports = {
+  accountDeleted,
   verifyEmail,  
   passwordReset,
   passwordChanged,

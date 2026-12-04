@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('member','admin') NOT NULL DEFAULT 'member',
   phone VARCHAR(40) NULL,
   email_verified_at DATETIME NULL,
+  deleted_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

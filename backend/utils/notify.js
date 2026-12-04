@@ -47,6 +47,13 @@ async function deliver(to, message, kind) {
   return sendMail({ to, kind, ...message });
 }
 
+// Sent to the old address after the account was anonymized, so it takes the details directly.
+// The old address is then removed from the email log as well.
+const accountDeleted = safe(async (email, name, anonymizedEmail) => {
+  await deliver(email, t.accountDeleted(name), "account_deleted");
+  await db.execute("UPDATE email_log SET to_email = ? WHERE to_email = ?", [anonymizedEmail, email]);
+});
+
 const verifyEmail = safe(async (userId, token, hours) => {
   const user = await loadUser(userId);
   if (!user) return;
@@ -127,6 +134,7 @@ async function shiftReminder(shiftId, userId) {
 }
 
 module.exports = {
+  accountDeleted,
   verifyEmail,  
   passwordReset,
   passwordChanged,

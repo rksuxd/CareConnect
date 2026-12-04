@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const db = require("../config/db");
 
 function readUser(req) {
   const header = req.headers.authorization || "";
@@ -11,17 +12,37 @@ function readUser(req) {
   }
 }
 
+// A login token stays valid for days, so check that the account still exists and was not deleted
+async function accountIsActive(userId) {
+  const [rows] = await db.execute("SELECT id FROM users WHERE id = ? AND deleted_at IS NULL", [userId]);
+  return rows.length > 0;
+}
+
 // Requires a valid login
-function authenticate(req, res, next) {
+async function authenticate(req, res, next) {
   const user = readUser(req);
   if (!user) return res.status(401).json({ message: "Please log in to continue" });
+  try {
+    if (!(await accountIsActive(user.id))) {
+      return res.status(401).json({ message: "This account no longer exists. Please log in again." });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Something went wrong" });
+  }
   req.user = user;
   next();
 }
 
 // Attaches the user when logged in but lets anonymous visitors through
-function optionalAuth(req, res, next) {
-  req.user = readUser(req);
+async function optionalAuth(req, res, next) {
+  const user = readUser(req);
+  try {
+    req.user = user && (await accountIsActive(user.id)) ? user : null;
+  } catch (error) {
+    console.error(error);
+    req.user = null;
+  }
   next();
 }
 

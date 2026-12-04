@@ -68,7 +68,15 @@ const resendEmailLimiter = limiter({
   message: "A verification email was already sent to this address. Please check your inbox and spam folder, or try again in an hour.",
 });
 
+// Every try needs the password, so guessing it here is slowed down too
+const deleteAccountLimiter = limiter({
+  windowMinutes: 15,
+  max: 5,
+  message: "Too many attempts. Please wait 15 minutes and try again.",
+});
+
 module.exports = {
+  deleteAccountLimiter,
   loginLimiter,
   registerLimiter,
   forgotLimiter,

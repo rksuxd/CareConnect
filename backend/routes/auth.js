@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const db = require("../config/db");
 const { authenticate } = require("../middleware/auth");
 const {
+  deleteAccountLimiter,
   loginLimiter,
   registerLimiter,
   forgotLimiter,
@@ -213,6 +214,64 @@ router.post("/reset-password", resetLimiter, async (req, res) => {
     res.json({ message: "Your password was changed. You can log in now." });
   } catch (error) {
     handleError(res, error, "Unable to reset the password");
+  }
+});
+
+// POST /api/auth/delete-account
+// Removes the person's details but keeps the charity's records (pledges, stock movements and
+// volunteer hours) so the books still add up. Those records then show "Deleted user".
+router.post("/delete-account", authenticate, deleteAccountLimiter, async (req, res) => {
+  try {
+    const password = String(req.body.password || "");
+    const result = await withTransaction(async (conn) => {
+      const [rows] = await conn.execute("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL FOR UPDATE", [req.user.id]);
+      const user = rows[0];
+      if (!user) throw new HttpError(401, "This account no longer exists. Please log in again.");
+      if (user.role === "admin") {
+        throw new HttpError(403, "Administrator accounts cannot be deleted here. Ask another administrator to change your role first.");
+      }
+      if (!password || !(await bcrypt.compare(password, user.password_hash))) {
+        throw new HttpError(401, "That password is not correct");
+      }
+
+      // Pledges that are still open are cancelled, so nobody expects the items
+      const [open] = await conn.execute("SELECT id FROM pledges WHERE user_id = ? AND status IN ('Pending', 'Approved') FOR UPDATE", [user.id]);
+      for (const pledge of open) {
+        await conn.execute("UPDATE pledges SET status = 'Cancelled' WHERE id = ?", [pledge.id]);
+        await conn.execute(
+          "INSERT INTO pledge_events (pledge_id, status, note, actor_id) VALUES (?, 'Cancelled', 'Account deleted by donor', ?)",
+          [pledge.id, user.id]
+        );
+      }
+      // Shifts that have not happened yet get the spot back
+      await conn.execute(
+        `UPDATE shift_signups ss JOIN shifts s ON s.id = ss.shift_id
+         SET ss.status = 'Cancelled'
+         WHERE ss.user_id = ? AND ss.status = 'Signed Up' AND s.status = 'Scheduled'`,
+        [user.id]
+      );
+      // Personal details that are no longer needed
+      await conn.execute("UPDATE pledges SET pickup_address = NULL, notes = NULL WHERE user_id = ?", [user.id]);
+      await conn.execute("DELETE FROM volunteer_applications WHERE user_id = ?", [user.id]);
+      await conn.execute("DELETE FROM password_resets WHERE user_id = ?", [user.id]);
+      await conn.execute("DELETE FROM email_verifications WHERE user_id = ?", [user.id]);
+
+      const original = { email: user.email, name: user.full_name };
+      const anonymizedEmail = `deleted-${user.id}@deleted.invalid`;
+      const unusablePassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+      await conn.execute(
+        `UPDATE users
+         SET full_name = 'Deleted user', email = ?, phone = NULL, password_hash = ?, deleted_at = NOW()
+         WHERE id = ?`,
+        [anonymizedEmail, unusablePassword, user.id]
+      );
+      return { ...original, anonymizedEmail };
+    });
+
+    notify.accountDeleted(result.email, result.name, result.anonymizedEmail);
+    res.json({ message: "Your account was deleted." });
+  } catch (error) {
+    handleError(res, error, "Unable to delete the account");
   }
 });
 
