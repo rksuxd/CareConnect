@@ -64,6 +64,9 @@ export default function RegisterPage() {
           <input id="password" type="password" required minLength={8} autoComplete="new-password" className="input" value={form.password} onChange={set("password")} />
           <p className="mt-1 text-xs text-stone-500">At least 8 characters.</p>
         </div>
+        <p className="text-xs text-stone-500">
+          By signing up, you agree to the <Link to="/terms" className="font-semibold text-brand-700">Terms of Use</Link> and the <Link to="/privacy" className="font-semibold text-brand-700">Privacy Policy</Link>.
+        </p>
         <Notice type="error">{error}</Notice>
         <button type="submit" disabled={submitting} className="btn btn-primary w-full py-3">
           {submitting ? "Creating account..." : "Sign up"}

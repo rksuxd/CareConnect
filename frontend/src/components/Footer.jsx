@@ -15,10 +15,12 @@ export default function Footer() {
             Charity donation and volunteer management. Every pledge is tracked until it reaches someone who needs it.
           </p>
         </div>
-        <nav className="flex gap-6 text-sm font-medium" aria-label="Footer">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium" aria-label="Footer">
           <Link to="/needs" className="text-sky-100 hover:text-white">Donate</Link>
           <Link to="/shifts" className="text-sky-100 hover:text-white">Volunteer</Link>
           <Link to={user ? (isAdmin ? "/admin" : "/account") : "/login"} className="text-sky-100 hover:text-white">Account</Link>
+          <Link to="/privacy" className="text-sky-100 hover:text-white">Privacy</Link>
+          <Link to="/terms" className="text-sky-100 hover:text-white">Terms</Link>
         </nav>
       </div>
     </footer>

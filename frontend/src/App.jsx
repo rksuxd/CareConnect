@@ -14,6 +14,9 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import AccountPage from "./pages/AccountPage";
 import AccountDeletedPage from "./pages/AccountDeletedPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import MyPledgesPage from "./pages/MyPledgesPage";
 import PledgeDetailPage from "./pages/PledgeDetailPage";
 import VolunteerApplyPage from "./pages/VolunteerApplyPage";
@@ -45,6 +48,8 @@ function AppLayout() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/account-deleted" element={<AccountDeletedPage />} />
         <Route path="/shifts" element={<ShiftsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
 
         <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
         <Route path="/my/pledges" element={<ProtectedRoute><MyPledgesPage /></ProtectedRoute>} />
@@ -60,7 +65,7 @@ function AppLayout() {
           <Route path="shifts" element={<AdminShiftsPage />} />
         </Route>
 
-        <Route path="*" element={<p className="p-8">Page not found.</p>} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
     </>
