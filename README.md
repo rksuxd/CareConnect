@@ -20,94 +20,60 @@ Charity Donation and Volunteer Management System. React (Vite) and Tailwind CSS 
 
 ## Setup
 
-You need Node.js 20 or newer and MySQL 8 (or MariaDB 10.5+).
+You need Node.js 20 or newer and MySQL 8 (or MariaDB 10.5+) — or omit the database variables to use the built-in in-memory demo store.
 
-### 1. Backend
-
-```bash
-cd backend
-npm install
-cp .env.example .env      # then edit DB_PASSWORD and JWT_SECRET
-npm run db:setup          # creates the database, tables and demo data
-npm run dev               # API on http://localhost:5000
-```
-
-### 2. Frontend
+### 1. Install and build from root
 
 ```bash
-cd frontend
 npm install
-npm run dev               # site on http://localhost:5173
+cp .env.example .env      # optionally add DATABASE_URL and JWT_SECRET
+npm run dev               # builds frontend and starts Express + API on http://localhost:3000
 ```
 
-If your API runs somewhere else, copy `frontend/.env.example` to `frontend/.env` and change `VITE_API_URL`.
+If using a MySQL database (`DATABASE_URL` or `DB_HOST`), tables and demo accounts are created automatically on first query, or you can run `npm --prefix backend run db:setup` manually.
 
 ### Demo accounts
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@careconnect.test | Admin123! |
-| Donor | donor@careconnect.test | Password123! |
-| Approved volunteer | volunteer@careconnect.test | Password123! |
-| Applicant (pending review) | applicant@careconnect.test | Password123! |
+| Admin | `careconnect.adminuser@gmail.com` | `newPasswordAdmin123!` |
+| Donor | `donor@careconnect.test` | `Password123!` |
+| Approved volunteer | `volunteer@careconnect.test` | `Password123!` |
+| Applicant (pending review) | `applicant@careconnect.test` | `Password123!` |
 
-Change or delete these before any real use. New sign-ups are always regular members. To make someone an administrator, run `UPDATE users SET role = 'admin' WHERE email = '...';`.
-
-## Email notifications
-
-CareConnect emails people when something happens to their request. Messages use the same red, icy blue and off-white colors as the site.
-
-| Who | When they get an email |
-| --- | --- |
-| Donor | Pledge submitted, approved, declined, received, distributed, or cancelled by the team |
-| Applicant | Application received, approved, or not approved (with the team's note) |
-| Volunteer | Signed up for a shift, signup cancelled, shift cancelled or changed by the team, and a reminder the day before the shift |
-| Admin (optional) | A new pledge or volunteer application arrives, if `ADMIN_NOTIFY_EMAIL` is set |
-
-Set it up in `backend/.env` with any SMTP account (Gmail with an App Password, Brevo, SendGrid, Mailtrap and so on):
-
-```
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=you@gmail.com
-SMTP_PASS=your_app_password
-MAIL_FROM=CareConnect <you@gmail.com>
-ADMIN_NOTIFY_EMAIL=admin@yourcharity.org
-```
-
-With `SMTP_HOST` empty, nothing is sent and each email is printed in the backend terminal instead, which is handy while developing. A failed email never blocks the action that caused it. Every attempt is recorded in the `email_log` table with the status Sent, Failed or Logged. Existing databases get the new table and column automatically the next time the server starts. Shift reminders run hourly while the server is running.
+Change or delete these before any real use. New sign-ups are always regular members. To make someone an administrator, promote them from `/admin/users` or run `UPDATE users SET role = 'admin' WHERE email = '...';`.
 
 ## Passwords and security
 
-- **Forgot password.** The log in page links to a reset page. The user enters their email and gets a link that works once and expires after 60 minutes. Asking again cancels the older link, and the page gives the same answer whether or not the email has an account. After the change the user gets a confirmation email. Only a hash of the link code is stored, in the `password_resets` table, which is created automatically the next time the server starts. Reset emails need SMTP to be set up (see above). Without it the link is printed in the backend terminal.
-- **Admins** can use the same Forgot password page to change their password, so no SQL is needed.
-- **Rate limits.** 10 failed log ins per 15 minutes, 10 new accounts per hour, 5 reset requests per 15 minutes per visitor, and 3 reset requests per hour for any one email. Successful log ins are not counted. Visitors who go over get a clear message and a 429 response.
+- **Rate limits.** 10 failed log ins per 15 minutes, 10 new accounts per hour, and 5 account deletion attempts per 15 minutes per visitor. Successful log ins are not counted. Visitors who go over get a clear message and a 429 response.
 - **Security headers** are added to every response with `helmet`.
-- When the backend runs behind a proxy or hosting platform, set `TRUST_PROXY=1` in `.env`, otherwise every visitor looks like the same address and shares one limit.
-- Logins already issued stay valid until they expire (7 days), even after a password reset.
+- When the backend runs behind a proxy or hosting platform (such as Vercel), set `TRUST_PROXY=1` in `.env` so rate limiting tracks individual visitors accurately.
+- **Password storage.** Passwords are hashed with `bcryptjs` and sessions use a 7-day JWT stored in the browser.
 
 ## Project structure
 
 ```
 careconnect/
+  api/index.js                Vercel serverless API entry point
+  vercel.json                 Vercel build and rewrite config
   backend/
-    config/db.js              MySQL connection pool
+    config/db.js              MySQL pool (and in-memory fallback)
     middleware/auth.js        JWT login check, admin check
-    middleware/rateLimit.js   limits on log in, sign up and password reset
+    middleware/rateLimit.js   limits on log in, sign up, and account deletion
     routes/                   auth, categories, drives, needs, pledges,
                               inventory, volunteers, shifts, admin
-    utils/                    transactions, CSV, inventory movements, email (mailer, templates, reminders)
+    utils/                    transactions, CSV, inventory movements, dates, errors
     database/schema.sql       tables
-    database/setup.js         creates the database and demo data
+    database/bootstrap.js     auto schema & demo seed
+    database/setup.js         manual CLI database setup
     server.js
   frontend/
     src/
-      components/             Navbar, Modal, StatusBadge, ProgressBar, AdminLayout ...
+      components/             Navbar, Footer, Modal, StatusBadge, ProgressBar, AdminLayout ...
       context/                AuthContext (login), PledgeContext (pledge basket)
-      pages/                  donor and volunteer pages
+      pages/                  landing, donor, and volunteer pages
       pages/admin/            dashboard, pledges, needs and drives, inventory,
-                              volunteers, shifts
+                              volunteers, shifts, users
       services/api.js         axios client
 ```
 
@@ -116,9 +82,4 @@ careconnect/
 - A donor can never pledge more than is still needed. The check runs inside a database transaction with a row lock, so two donors cannot claim the same remaining quantity.
 - Only needs that are visible and belong to no drive, or to an Active drive, are shown to donors.
 - Admin routes are protected on the server, not just hidden in the interface.
-- Passwords are hashed with bcrypt. Logins use a 7 day JWT stored in the browser.
 - CSV exports neutralize cells that begin with `=`, `+`, `-` or `@`, so spreadsheet apps will not run them as formulas.
-
-## Not included yet
-
-Online payments, SMS notifications, and email address verification at sign up. They are good next steps before a public launch.

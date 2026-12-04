@@ -232,7 +232,7 @@ router.post("/:id/signup", authenticate, async (req, res) => {
       if (filled >= shift.capacity) throw new HttpError(400, "This shift is full");
 
       if (existing.length) {
-        await conn.execute("UPDATE shift_signups SET status = 'Signed Up', hours = NULL, checked_in_at = NULL, reminder_sent_at = NULL WHERE id = ?", [existing[0].id]);
+        await conn.execute("UPDATE shift_signups SET status = 'Signed Up', hours = NULL, checked_in_at = NULL WHERE id = ?", [existing[0].id]);
       } else {
         await conn.execute("INSERT INTO shift_signups (shift_id, user_id) VALUES (?, ?)", [shift.id, req.user.id]);
       }

@@ -20,11 +20,6 @@ function nowStr() {
   return formatDateTime(new Date());
 }
 
-function addHoursStr(hours) {
-  const d = new Date(Date.now() + Number(hours) * 3600 * 1000);
-  return formatDateTime(d);
-}
-
 function addMinutesStr(minutes) {
   const d = new Date(Date.now() + Number(minutes) * 60 * 1000);
   return formatDateTime(d);
@@ -47,12 +42,12 @@ function createSeedState() {
   const hash = (pw) => bcrypt.hashSync(pw, 8);
 
   const users = [
-    { id: 1, full_name: "Care Admin", email: "careconnect.adminuser@gmail.com", password_hash: hash("newPasswordAdmin123!"), role: "admin", phone: null, email_verified_at: now, deleted_at: null, created_at: now },
-    { id: 2, full_name: "Maria Santos", email: "donor@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 1111", email_verified_at: now, deleted_at: null, created_at: now },
-    { id: 3, full_name: "Juan Dela Cruz", email: "juan@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: null, email_verified_at: now, deleted_at: null, created_at: now },
-    { id: 4, full_name: "Ana Reyes", email: "volunteer@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 2222", email_verified_at: now, deleted_at: null, created_at: now },
-    { id: 5, full_name: "Pedro Lim", email: "applicant@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 3333", email_verified_at: now, deleted_at: null, created_at: now },
-    { id: 6, full_name: "Care Admin", email: "admin@careconnect.test", password_hash: hash("Admin123!"), role: "admin", phone: null, email_verified_at: now, deleted_at: null, created_at: now },
+    { id: 1, full_name: "Care Admin", email: "careconnect.adminuser@gmail.com", password_hash: hash("newPasswordAdmin123!"), role: "admin", phone: null, deleted_at: null, created_at: now },
+    { id: 2, full_name: "Maria Santos", email: "donor@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 1111", deleted_at: null, created_at: now },
+    { id: 3, full_name: "Juan Dela Cruz", email: "juan@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: null, deleted_at: null, created_at: now },
+    { id: 4, full_name: "Ana Reyes", email: "volunteer@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 2222", deleted_at: null, created_at: now },
+    { id: 5, full_name: "Pedro Lim", email: "applicant@careconnect.test", password_hash: hash("Password123!"), role: "member", phone: "0917 000 3333", deleted_at: null, created_at: now },
+    { id: 6, full_name: "Care Admin", email: "admin@careconnect.test", password_hash: hash("Admin123!"), role: "admin", phone: null, deleted_at: null, created_at: now },
   ];
 
   const categories = [
@@ -171,8 +166,8 @@ function createSeedState() {
   ];
 
   const shift_signups = [
-    { id: 1, shift_id: 1, user_id: 4, status: "Attended", checked_in_at: `${dayOffset(-5)} 09:05:00`, hours: 4, reminder_sent_at: null, created_at: now },
-    { id: 2, shift_id: 2, user_id: 4, status: "Signed Up", checked_in_at: null, hours: null, reminder_sent_at: null, created_at: now },
+    { id: 1, shift_id: 1, user_id: 4, status: "Attended", checked_in_at: `${dayOffset(-5)} 09:05:00`, hours: 4, created_at: now },
+    { id: 2, shift_id: 2, user_id: 4, status: "Signed Up", checked_in_at: null, hours: null, created_at: now },
   ];
 
   return {
@@ -189,12 +184,7 @@ function createSeedState() {
       volunteer_applications,
       shifts,
       shift_signups,
-      email_log: [
-        { id: 1, to_email: "donor@careconnect.test", subject: "We received your pledge #1", kind: "pledge_submitted", status: "Logged", error: null, created_at: now },
-        { id: 2, to_email: "juan@careconnect.test", subject: "Your pledge #2 was approved", kind: "pledge_approved", status: "Logged", error: null, created_at: now },
-      ],
       password_resets: [],
-      email_verifications: [],
     },
     nextId: {
       users: 7,
@@ -209,9 +199,7 @@ function createSeedState() {
       volunteer_applications: 3,
       shifts: 6,
       shift_signups: 3,
-      email_log: 3,
       password_resets: 1,
-      email_verifications: 1,
     },
   };
 }
@@ -284,30 +272,7 @@ function createMockDb() {
           password_hash: params[2],
           role: "member",
           phone: params[3],
-          email_verified_at: now,
           deleted_at: null,
-          created_at: now,
-        }),
-        [],
-      ];
-    }
-    if (q === "UPDATE email_verifications SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL") {
-      let affected = 0;
-      t.email_verifications.forEach((v) => {
-        if (v.user_id == params[0] && v.used_at === null) {
-          v.used_at = now;
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
-    }
-    if (q.startsWith("INSERT INTO email_verifications")) {
-      return [
-        insertRow("email_verifications", {
-          user_id: params[0],
-          token_hash: params[1],
-          expires_at: addHoursStr(params[2]),
-          used_at: null,
           created_at: now,
         }),
         [],
@@ -315,37 +280,6 @@ function createMockDb() {
     }
     if (q === "SELECT * FROM users WHERE email = ?" || q === "SELECT * FROM users WHERE email = ? AND deleted_at IS NULL") {
       return [t.users.filter((u) => u.email === params[0] && u.deleted_at === null).map((u) => ({ ...u })), []];
-    }
-    if (q.includes("FROM email_verifications v JOIN users u ON u.id = v.user_id WHERE v.token_hash = ?")) {
-      const rows = t.email_verifications
-        .filter((v) => v.token_hash === params[0])
-        .map((v) => {
-          const u = t.users.find((usr) => usr.id === v.user_id);
-          return {
-            id: v.id,
-            user_id: v.user_id,
-            used_at: v.used_at,
-            still_valid: v.expires_at > now ? 1 : 0,
-            email_verified_at: u ? u.email_verified_at : null,
-          };
-        });
-      return [rows, []];
-    }
-    if (q === "UPDATE users SET email_verified_at = NOW() WHERE id = ? AND email_verified_at IS NULL") {
-      let affected = 0;
-      t.users.forEach((u) => {
-        if (u.id == params[0] && u.email_verified_at === null) {
-          u.email_verified_at = now;
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
-    }
-    if (q === "SELECT id, email_verified_at FROM users WHERE email = ?") {
-      return [
-        t.users.filter((u) => u.email === params[0]).map((u) => ({ id: u.id, email_verified_at: u.email_verified_at })),
-        [],
-      ];
     }
     if (q === "UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL") {
       let affected = 0;
@@ -447,16 +381,6 @@ function createMockDb() {
       });
       return [{ affectedRows: affected }, []];
     }
-    if (q === "UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ? AND deleted_at IS NULL") {
-      let affected = 0;
-      t.users.forEach((u) => {
-        if (u.id == params[0] && u.deleted_at === null) {
-          if (!u.email_verified_at) u.email_verified_at = now;
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
-    }
     if (q.includes("SELECT id, full_name, email, role, phone, created_at FROM users WHERE deleted_at IS NULL")) {
       let idx = 0;
       let rows = t.users
@@ -511,11 +435,6 @@ function createMockDb() {
       const before = t.password_resets.length;
       t.password_resets = t.password_resets.filter((r) => r.user_id != params[0]);
       return [{ affectedRows: before - t.password_resets.length }, []];
-    }
-    if (q === "DELETE FROM email_verifications WHERE user_id = ?") {
-      const before = t.email_verifications.length;
-      t.email_verifications = t.email_verifications.filter((v) => v.user_id != params[0]);
-      return [{ affectedRows: before - t.email_verifications.length }, []];
     }
 
     // 3. Categories
@@ -1259,16 +1178,7 @@ function createMockDb() {
       });
       return [{ affectedRows: affected }, []];
     }
-    if (q === "UPDATE shift_signups SET reminder_sent_at = NULL WHERE shift_id = ?") {
-      let affected = 0;
-      t.shift_signups.forEach((ss) => {
-        if (ss.shift_id == params[0]) {
-          ss.reminder_sent_at = null;
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
-    }
+
     if (q === "SELECT user_id FROM shift_signups WHERE shift_id = ? AND status = 'Signed Up'") {
       return [
         t.shift_signups.filter((ss) => ss.shift_id == params[0] && ss.status === "Signed Up").map((ss) => ({ user_id: ss.user_id })),
@@ -1356,7 +1266,6 @@ function createMockDb() {
           ss.status = "Signed Up";
           ss.hours = null;
           ss.checked_in_at = null;
-          ss.reminder_sent_at = null;
           affected++;
         }
       });
@@ -1370,7 +1279,6 @@ function createMockDb() {
           status: "Signed Up",
           checked_in_at: null,
           hours: null,
-          reminder_sent_at: null,
           created_at: now,
         }),
         [],
@@ -1540,55 +1448,6 @@ function createMockDb() {
           a.full_name.localeCompare(b.full_name)
       );
       return [rows, []];
-    }
-
-    // 11. Email log & Reminders
-    if (q === "SELECT id, to_email, subject, kind, status, error, created_at FROM email_log ORDER BY id DESC LIMIT 100") {
-      return [[...t.email_log].sort((a, b) => b.id - a.id).slice(0, 100), []];
-    }
-    if (q.startsWith("INSERT INTO email_log")) {
-      return [
-        insertRow("email_log", {
-          to_email: params[0],
-          subject: params[1],
-          kind: params[2],
-          status: params[3],
-          error: params[4],
-          created_at: now,
-        }),
-        [],
-      ];
-    }
-    if (q === "UPDATE email_log SET to_email = ? WHERE to_email = ?") {
-      let affected = 0;
-      t.email_log.forEach((l) => {
-        if (l.to_email === params[1]) {
-          l.to_email = params[0];
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
-    }
-    if (q.includes("DATE_ADD(CURDATE(), INTERVAL 1 DAY)")) {
-      const tomorrow = dayOffset(1);
-      const rows = t.shift_signups
-        .filter((ss) => {
-          if (ss.status !== "Signed Up" || ss.reminder_sent_at !== null) return false;
-          const s = t.shifts.find((sh) => sh.id === ss.shift_id);
-          return s && s.status === "Scheduled" && s.shift_date === tomorrow;
-        })
-        .map((ss) => ({ id: ss.id, user_id: ss.user_id, shift_id: ss.shift_id }));
-      return [rows, []];
-    }
-    if (q === "UPDATE shift_signups SET reminder_sent_at = NOW() WHERE id = ?") {
-      let affected = 0;
-      t.shift_signups.forEach((ss) => {
-        if (ss.id == params[0]) {
-          ss.reminder_sent_at = now;
-          affected++;
-        }
-      });
-      return [{ affectedRows: affected }, []];
     }
 
     console.warn("[mockDb] Unmatched query:", q);

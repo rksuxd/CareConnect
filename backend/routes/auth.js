@@ -38,7 +38,7 @@ router.post("/register", registerLimiter, async (req, res) => {
 
     const password_hash = await bcrypt.hash(password, 10);
     const [result] = await db.execute(
-      "INSERT INTO users (full_name, email, password_hash, phone, email_verified_at) VALUES (?, ?, ?, ?, NOW())",
+      "INSERT INTO users (full_name, email, password_hash, phone) VALUES (?, ?, ?, ?)",
       [full_name, email, password_hash, phone]
     );
 

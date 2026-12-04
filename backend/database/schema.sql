@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('member','admin') NOT NULL DEFAULT 'member',
   phone VARCHAR(40) NULL,
-  email_verified_at DATETIME NULL,
   deleted_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -155,23 +154,10 @@ CREATE TABLE IF NOT EXISTS shift_signups (
   status ENUM('Signed Up','Attended','No Show','Cancelled') NOT NULL DEFAULT 'Signed Up',
   checked_in_at DATETIME NULL,
   hours DECIMAL(4,2) NULL,
-  reminder_sent_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_signup (shift_id, user_id),
   CONSTRAINT fk_signups_shift FOREIGN KEY (shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
   CONSTRAINT fk_signups_user FOREIGN KEY (user_id) REFERENCES users(id)
-) ENGINE=InnoDB;
-
--- Every email the system tries to send (Sent, Failed, or Logged when SMTP is not configured)
-CREATE TABLE IF NOT EXISTS email_log (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  to_email VARCHAR(190) NOT NULL,
-  subject VARCHAR(255) NOT NULL,
-  kind VARCHAR(40) NULL,
-  status ENUM('Sent','Failed','Logged') NOT NULL,
-  error VARCHAR(255) NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_email_log_created (created_at)
 ) ENGINE=InnoDB;
 
 -- One-time links for resetting a forgotten password. Only a hash of the token is stored.
@@ -185,18 +171,4 @@ CREATE TABLE IF NOT EXISTS password_resets (
   UNIQUE KEY uq_reset_token (token_hash),
   INDEX idx_reset_user (user_id),
   CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-
--- One-time links that prove a new account owns its email address. Only a hash of the token is stored.
-CREATE TABLE IF NOT EXISTS email_verifications (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NOT NULL,
-  token_hash CHAR(64) NOT NULL,
-  expires_at DATETIME NOT NULL,
-  used_at DATETIME NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_verification_token (token_hash),
-  INDEX idx_verification_user (user_id),
-  CONSTRAINT fk_verifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

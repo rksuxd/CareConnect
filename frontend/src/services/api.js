@@ -14,8 +14,6 @@ api.interceptors.request.use((config) => {
 export const errorMessage = (error, fallback = "Something went wrong. Please try again.") =>
     error?.response?.data?.message || fallback;
 
-export const errorCode = (error) => error?.response?.data?.code;
-
 export const getNeeds = (params = {}) =>
     api.get("/needs", { params });
 
