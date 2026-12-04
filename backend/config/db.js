@@ -1,5 +1,6 @@
 const mysql = require("mysql2/promise");
 const createMockDb = require("./mockDb");
+const { ensureDatabaseReady } = require("../database/bootstrap");
 
 function getDbConfig() {
   const urlString = process.env.DATABASE_URL || process.env.MYSQL_PUBLIC_URL || process.env.MYSQL_URL;
@@ -35,26 +36,53 @@ function getDbConfig() {
   return null;
 }
 
-let pool;
+let db;
 const dbConfig = getDbConfig();
 
 if (dbConfig) {
   try {
-    pool = mysql.createPool({
+    const pool = mysql.createPool({
       ...dbConfig,
       waitForConnections: true,
       connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || (process.env.VERCEL ? 5 : 10),
       // Return DATE, TIME and DATETIME values as plain strings so the browser never shifts them by time zone
       dateStrings: true,
     });
+
+    let initPromise = null;
+    const ensureReady = () => {
+      if (!initPromise) {
+        initPromise = ensureDatabaseReady(pool, dbConfig).catch((err) => {
+          initPromise = null;
+          throw err;
+        });
+      }
+      return initPromise;
+    };
+
+    db = {
+      execute: async (...args) => {
+        await ensureReady();
+        return pool.execute(...args);
+      },
+      query: async (...args) => {
+        await ensureReady();
+        return pool.query(...args);
+      },
+      getConnection: async () => {
+        await ensureReady();
+        return pool.getConnection();
+      },
+      end: () => pool.end(),
+    };
   } catch (err) {
     console.warn(`[CareConnect] MySQL pool creation failed (${err.message}) — using in-memory mock DB`);
-    pool = createMockDb();
+    db = createMockDb();
   }
 } else {
   console.warn("[CareConnect] No MySQL connection configured — using in-memory mock DB with demo data");
-  pool = createMockDb();
+  db = createMockDb();
 }
 
-module.exports = pool;
+module.exports = db;
 module.exports.getDbConfig = getDbConfig;
