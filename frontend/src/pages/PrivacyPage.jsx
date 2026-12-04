@@ -19,7 +19,6 @@ export default function PrivacyPage() {
           <li>Your account details: full name, email address, an optional phone number and your password. The password is stored only in scrambled form, so nobody can read it.</li>
           <li>Your donation pledges: the items, quantities, the drop off or pickup details you enter and the status of each pledge.</li>
           <li>Your volunteer details: your application, the days and times you are available, your agreement to the code of conduct, the shifts you sign up for and your attendance.</li>
-          <li>Email records: a log of the emails we send you, such as confirmations and reminders, and whether they were delivered.</li>
         </ul>
       </section>
 
@@ -29,7 +28,6 @@ export default function PrivacyPage() {
           <li>To run your account and keep it secure.</li>
           <li>To track each donation from pledge to distribution.</li>
           <li>To review volunteer applications, schedule shifts and record attendance.</li>
-          <li>To email you about your pledges, applications and shifts, and to reset your password.</li>
         </ul>
         <p className="text-stone-700">We do not sell your information and we do not use it for advertising.</p>
       </section>
@@ -40,14 +38,14 @@ export default function PrivacyPage() {
           The organization's administrators and volunteer coordinators can see your pledges, volunteer details and attendance, because they need them to do the work. Other donors and volunteers cannot see your details.
         </p>
         <p className="text-stone-700">
-          We use outside services to run the site: web hosting, a database host and an email delivery service. They handle your data only to provide those services for us. We may also share information if the law requires it.
+          We use outside services to run the site: web hosting and a database host. They handle your data only to provide those services for us. We may also share information if the law requires it.
         </p>
       </section>
 
       <section className="card space-y-2">
         <h2 className="text-lg font-bold">How long we keep it</h2>
         <p className="text-stone-700">
-          We keep your information while your account is open and for as long as we need donation and attendance records for the charity's own accounting and reporting. When you delete your account, your name, email, phone number and password are removed or replaced, and the email log entries tied to your address are scrubbed. Records of pledges and shifts may remain without your identity attached, so the charity's totals stay correct.
+          We keep your information while your account is open and for as long as we need donation and attendance records for the charity's own accounting and reporting. When you delete your account, your name, email, phone number and password are removed or replaced. Records of pledges and shifts may remain without your identity attached, so the charity's totals stay correct.
         </p>
       </section>
 

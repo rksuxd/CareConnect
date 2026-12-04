@@ -206,7 +206,29 @@ test("pledge transaction enforces remaining quantity and updates inventory lifec
   assert.equal(distributedStock.quantity_on_hand, 0);
 });
 
-test("admin user management protects self-demotion and exposes email log", async () => {
+test("new member can register and log in immediately without email verification", async () => {
+  const regRes = await req("/api/auth/register", {
+    method: "POST",
+    body: {
+      full_name: "New Donor",
+      email: "newdonor@careconnect.test",
+      password: "Password123!",
+      phone: "0917 111 2222",
+    },
+  });
+  assert.equal(regRes.status, 201);
+  assert.ok(regRes.data.token);
+  assert.equal(regRes.data.user.email, "newdonor@careconnect.test");
+
+  const loginRes = await req("/api/auth/login", {
+    method: "POST",
+    body: { email: "newdonor@careconnect.test", password: "Password123!" },
+  });
+  assert.equal(loginRes.status, 200);
+  assert.ok(loginRes.data.token);
+});
+
+test("admin user management protects self-demotion", async () => {
   const adminToken = await loginAs("admin@careconnect.test", "Admin123!");
   const usersRes = await req("/api/admin/users", { token: adminToken });
   assert.equal(usersRes.status, 200);
@@ -234,11 +256,6 @@ test("admin user management protects self-demotion and exposes email log", async
     body: { role: "member" },
   });
   assert.equal(demoteDonor.status, 200);
-
-  const emailsRes = await req("/api/admin/emails", { token: adminToken });
-  assert.equal(emailsRes.status, 200);
-  assert.ok(Array.isArray(emailsRes.data));
-  assert.ok(emailsRes.data.length >= 2);
 });
 
 test("only approved volunteers can sign up for shifts", async () => {

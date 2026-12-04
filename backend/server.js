@@ -18,7 +18,6 @@ const inventoryRoutes = require("./routes/inventory");
 const volunteerRoutes = require("./routes/volunteers");
 const shiftRoutes = require("./routes/shifts");
 const adminRoutes = require("./routes/admin");
-const reminders = require("./utils/reminders");
 
 const app = express();
 
@@ -62,16 +61,9 @@ app.get("*", (req, res) => {
 const PORT = Number(process.env.PORT) || 3000;
 
 if (require.main === module) {
-  // Create or upgrade the tables the app needs before accepting any request
-  reminders
-    .ensureSchema()
-    .catch((error) => console.error(`Could not prepare the database tables: ${error.message}`))
-    .finally(() => {
-      app.listen(PORT, "0.0.0.0", () => {
-        console.log(`Server running on http://0.0.0.0:${PORT}`);
-        reminders.start();
-      });
-    });
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
+  });
 }
 
 module.exports = { app };

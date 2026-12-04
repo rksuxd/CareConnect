@@ -29,14 +29,9 @@ const STYLES = {
   High: "bg-brand-100 text-brand-800 ring-brand-200",
   Medium: ACTIVE,
   Low: MUTED,
-  // Users and emails
+  // Users
   admin: DONE,
   member: ACTIVE,
-  Verified: ACTIVE,
-  Unverified: OUTLINE,
-  Sent: DONE,
-  Failed: STOPPED,
-  Logged: MUTED,
 };
 
 export default function StatusBadge({ status }) {

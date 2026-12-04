@@ -276,7 +276,7 @@ function createMockDb() {
     if (q === "SELECT id FROM users WHERE email = ?") {
       return [t.users.filter((u) => u.email === params[0]).map((u) => ({ id: u.id })), []];
     }
-    if (q.startsWith("INSERT INTO users (full_name, email, password_hash, phone)")) {
+    if (q.startsWith("INSERT INTO users (full_name, email, password_hash, phone")) {
       return [
         insertRow("users", {
           full_name: params[0],
@@ -284,7 +284,7 @@ function createMockDb() {
           password_hash: params[2],
           role: "member",
           phone: params[3],
-          email_verified_at: null,
+          email_verified_at: now,
           deleted_at: null,
           created_at: now,
         }),
@@ -313,8 +313,8 @@ function createMockDb() {
         [],
       ];
     }
-    if (q === "SELECT * FROM users WHERE email = ?") {
-      return [t.users.filter((u) => u.email === params[0]).map((u) => ({ ...u })), []];
+    if (q === "SELECT * FROM users WHERE email = ?" || q === "SELECT * FROM users WHERE email = ? AND deleted_at IS NULL") {
+      return [t.users.filter((u) => u.email === params[0] && u.deleted_at === null).map((u) => ({ ...u })), []];
     }
     if (q.includes("FROM email_verifications v JOIN users u ON u.id = v.user_id WHERE v.token_hash = ?")) {
       const rows = t.email_verifications
@@ -457,17 +457,16 @@ function createMockDb() {
       });
       return [{ affectedRows: affected }, []];
     }
-    if (q.includes("SELECT id, full_name, email, role, phone, email_verified_at, created_at FROM users WHERE deleted_at IS NULL")) {
+    if (q.includes("SELECT id, full_name, email, role, phone, created_at FROM users WHERE deleted_at IS NULL")) {
       let idx = 0;
       let rows = t.users
         .filter((u) => u.deleted_at === null)
-        .map(({ id, full_name, email, role, phone, email_verified_at, created_at }) => ({
+        .map(({ id, full_name, email, role, phone, created_at }) => ({
           id,
           full_name,
           email,
           role,
           phone,
-          email_verified_at,
           created_at,
         }));
       if (q.includes("AND role = ?")) {

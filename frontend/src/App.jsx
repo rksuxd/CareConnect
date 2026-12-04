@@ -9,9 +9,6 @@ import NeedDetailPage from "./pages/NeedDetailPage";
 import PledgePage from "./pages/PledgePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
-import VerifyEmailPage from "./pages/VerifyEmailPage";
 import AccountPage from "./pages/AccountPage";
 import AccountDeletedPage from "./pages/AccountDeletedPage";
 import PrivacyPage from "./pages/PrivacyPage";
@@ -28,7 +25,6 @@ import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
 import AdminVolunteersPage from "./pages/admin/AdminVolunteersPage";
 import AdminShiftsPage from "./pages/admin/AdminShiftsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
-import AdminEmailsPage from "./pages/admin/AdminEmailsPage";
 import { AuthProvider } from "./context/AuthContext";
 import { PledgeProvider, usePledge } from "./context/PledgeContext";
 
@@ -45,9 +41,6 @@ function AppLayout() {
         <Route path="/pledge" element={<PledgePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/account-deleted" element={<AccountDeletedPage />} />
         <Route path="/shifts" element={<ShiftsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
@@ -66,7 +59,6 @@ function AppLayout() {
           <Route path="volunteers" element={<AdminVolunteersPage />} />
           <Route path="shifts" element={<AdminShiftsPage />} />
           <Route path="users" element={<AdminUsersPage />} />
-          <Route path="emails" element={<AdminEmailsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

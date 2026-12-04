@@ -51,26 +51,11 @@ export default function AdminUsersPage() {
     }
   }
 
-  async function verifyUser(target) {
-    setBusyId(target.id);
-    setError("");
-    setMessage("");
-    try {
-      await api.patch(`/admin/users/${target.id}/verify`);
-      setMessage(`${target.email} is now marked as verified.`);
-      load();
-    } catch (err) {
-      setError(errorMessage(err, "Unable to verify user."));
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   return (
     <div className="space-y-5">
       <div>
         <h1 className="page-title">Users</h1>
-        <p className="mt-1 text-sm text-stone-600">Manage member and administrator roles or verify pending accounts.</p>
+        <p className="mt-1 text-sm text-stone-600">Manage member and administrator roles.</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -114,7 +99,6 @@ export default function AdminUsersPage() {
             <tr>
               <th className="th">Name</th>
               <th className="th">Email</th>
-              <th className="th">Verified</th>
               <th className="th">Role</th>
               <th className="th">Joined</th>
               <th className="th" />
@@ -123,7 +107,7 @@ export default function AdminUsersPage() {
           <tbody>
             {users.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-6 text-center text-stone-500">No users match your filter.</td>
+                <td colSpan={5} className="p-6 text-center text-stone-500">No users match your filter.</td>
               </tr>
             )}
             {users.map((u) => {
@@ -136,23 +120,11 @@ export default function AdminUsersPage() {
                   </td>
                   <td className="p-3">{u.email}</td>
                   <td className="p-3">
-                    <StatusBadge status={u.email_verified_at ? "Verified" : "Unverified"} />
-                  </td>
-                  <td className="p-3">
                     <StatusBadge status={u.role} />
                   </td>
                   <td className="p-3">{formatDate(u.created_at)}</td>
                   <td className="p-3">
                     <div className="flex flex-wrap justify-end gap-2">
-                      {!u.email_verified_at && (
-                        <button
-                          className="btn btn-outline btn-sm"
-                          disabled={busyId === u.id}
-                          onClick={() => verifyUser(u)}
-                        >
-                          Verify email
-                        </button>
-                      )}
                       <button
                         className="btn btn-outline btn-sm"
                         disabled={busyId === u.id || isSelf}

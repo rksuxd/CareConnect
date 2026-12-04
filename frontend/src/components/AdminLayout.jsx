@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Boxes, CalendarDays, ClipboardList, HandHeart, LayoutDashboard, Mail, UserCog, Users } from "lucide-react";
+import { Boxes, CalendarDays, ClipboardList, HandHeart, LayoutDashboard, UserCog, Users } from "lucide-react";
 
 const ITEMS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -9,7 +9,6 @@ const ITEMS = [
   { to: "/admin/volunteers", label: "Volunteers", icon: Users },
   { to: "/admin/shifts", label: "Shifts", icon: CalendarDays },
   { to: "/admin/users", label: "Users", icon: UserCog },
-  { to: "/admin/emails", label: "Email log", icon: Mail },
 ];
 
 export default function AdminLayout() {

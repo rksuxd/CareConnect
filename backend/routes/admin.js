@@ -169,7 +169,7 @@ router.get("/users", async (req, res) => {
   try {
     const { search, role } = req.query;
     let sql = `
-      SELECT id, full_name, email, role, phone, email_verified_at, created_at
+      SELECT id, full_name, email, role, phone, created_at
       FROM users
       WHERE deleted_at IS NULL
     `;
@@ -215,32 +215,6 @@ router.patch("/users/:id/role", async (req, res) => {
     res.json({ message: `User role updated to ${role}` });
   } catch (error) {
     handleError(res, error, "Unable to update user role");
-  }
-});
-
-// PATCH /api/admin/users/:id/verify
-router.patch("/users/:id/verify", async (req, res) => {
-  try {
-    const [result] = await db.execute(
-      "UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ? AND deleted_at IS NULL",
-      [req.params.id]
-    );
-    if (!result.affectedRows) throw new HttpError(404, "User not found");
-    res.json({ message: "Email address verified" });
-  } catch (error) {
-    handleError(res, error, "Unable to verify user email");
-  }
-});
-
-// GET /api/admin/emails
-router.get("/emails", async (req, res) => {
-  try {
-    const [rows] = await db.execute(
-      "SELECT id, to_email, subject, kind, status, error, created_at FROM email_log ORDER BY id DESC LIMIT 100"
-    );
-    res.json(rows);
-  } catch (error) {
-    handleError(res, error, "Unable to retrieve email log");
   }
 });
 
