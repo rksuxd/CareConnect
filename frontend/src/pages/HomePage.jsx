@@ -4,7 +4,7 @@ import { CalendarCheck, HandHeart, PackageCheck } from "lucide-react";
 import { getNeeds } from "../services/api";
 import ProgressBar from "../components/ProgressBar";
 import StatusBadge from "../components/StatusBadge";
-import CategoryIcon from "../components/CategoryIcon";
+import NeedThumbnail from "../components/NeedThumbnail";
 
 const STEPS = [
   { icon: HandHeart, title: "Choose what to give", text: "Browse the items the charity needs right now and pledge the amount you can give." },
@@ -62,9 +62,12 @@ export default function HomePage() {
                 <StatusBadge status={featured.priority} />
               </div>
               <div className="mt-4 flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
-                  <CategoryIcon slug={featured.category_slug} size={24} />
-                </span>
+                <NeedThumbnail
+                  need={featured}
+                  size={24}
+                  className="h-12 w-12 shrink-0 rounded-2xl"
+                  iconClassName="bg-white/20 text-white"
+                />
                 <h2 className="font-display text-2xl font-bold leading-tight">{featured.item_name}</h2>
               </div>
               <div className="mt-6">
@@ -107,9 +110,7 @@ export default function HomePage() {
             {needs.map((need) => (
               <Link key={need.id} to={`/needs/${need.id}`} className="card card-link">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-sky-200 text-brand-800">
-                    <CategoryIcon slug={need.category_slug} />
-                  </span>
+                  <NeedThumbnail need={need} className="h-10 w-10 rounded-xl" />
                   <StatusBadge status={need.priority} />
                 </div>
                 <h3 className="mt-3 font-bold text-ink">{need.item_name}</h3>

@@ -5,7 +5,7 @@ import { getNeed } from "../services/api";
 import { usePledge } from "../context/PledgeContext";
 import ProgressBar from "../components/ProgressBar";
 import StatusBadge from "../components/StatusBadge";
-import CategoryIcon from "../components/CategoryIcon";
+import NeedThumbnail from "../components/NeedThumbnail";
 import Notice from "../components/Notice";
 
 export default function NeedDetailPage() {
@@ -48,9 +48,12 @@ export default function NeedDetailPage() {
       </p>
 
       <div className="grid gap-8 rounded-3xl bg-white p-6 shadow-sm md:grid-cols-[260px_1fr] md:p-10">
-        <div className="flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-sky-200 text-brand-700">
-          <CategoryIcon slug={need.category_slug} size={96} />
-        </div>
+        <NeedThumbnail
+          need={need}
+          size={96}
+          className="aspect-square w-full rounded-2xl"
+          iconClassName="bg-gradient-to-br from-sky-100 to-sky-200 text-brand-700"
+        />
 
         <section>
           <div className="flex flex-wrap items-center gap-2">

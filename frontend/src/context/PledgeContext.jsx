@@ -77,6 +77,7 @@ export function PledgeProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePledge() {
   const context = useContext(PledgeContext);
   if (!context) throw new Error("usePledge must be used inside PledgeProvider");

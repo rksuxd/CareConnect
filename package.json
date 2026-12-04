@@ -1,0 +1,14 @@
+{
+  "name": "careconnect",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix backend install && npm --prefix frontend install",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:frontend",
+    "dev": "npm run build:frontend && node backend/server.js",
+    "start": "node backend/server.js",
+    "lint": "npm --prefix frontend run lint",
+    "test": "node --test backend/tests/*.test.js"
+  }
+}

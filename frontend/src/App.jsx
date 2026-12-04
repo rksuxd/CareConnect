@@ -27,6 +27,8 @@ import AdminNeedsPage from "./pages/admin/AdminNeedsPage";
 import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
 import AdminVolunteersPage from "./pages/admin/AdminVolunteersPage";
 import AdminShiftsPage from "./pages/admin/AdminShiftsPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminEmailsPage from "./pages/admin/AdminEmailsPage";
 import { AuthProvider } from "./context/AuthContext";
 import { PledgeProvider, usePledge } from "./context/PledgeContext";
 
@@ -63,6 +65,8 @@ function AppLayout() {
           <Route path="inventory" element={<AdminInventoryPage />} />
           <Route path="volunteers" element={<AdminVolunteersPage />} />
           <Route path="shifts" element={<AdminShiftsPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="emails" element={<AdminEmailsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -1,11 +1,12 @@
 require("dotenv").config();
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 
 if (!process.env.JWT_SECRET) {
-  console.error("JWT_SECRET is missing. Copy .env.example to .env and set it.");
-  process.exit(1);
+  process.env.JWT_SECRET = "careconnect-dev-secret-change-in-production";
+  console.warn("[AI Studio] JWT_SECRET not set — using development fallback secret");
 }
 
 const authRoutes = require("./routes/auth");
@@ -21,12 +22,17 @@ const reminders = require("./utils/reminders");
 
 const app = express();
 
-// Behind a proxy or host (Render, Railway, Nginx and so on) set TRUST_PROXY=1 so rate limits
-// count each visitor's real address instead of the proxy's
-if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
-app.use(helmet());
+// Behind a proxy or host (AI Studio, Render, Railway, Nginx and so on) trust proxy headers
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    frameguard: false,
+  })
+);
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: process.env.CLIENT_URL || true }));
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (req, res) => {
@@ -43,19 +49,29 @@ app.use("/api/volunteers", volunteerRoutes);
 app.use("/api/shifts", shiftRoutes);
 app.use("/api/admin", adminRoutes);
 
-app.use((req, res) => {
+app.use("/api", (req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-const PORT = process.env.PORT || 5000;
+const frontendDist = path.join(__dirname, "../frontend/dist");
+app.use(express.static(frontendDist));
+app.get("*", (req, res) => {
+  res.sendFile(path.join(frontendDist, "index.html"));
+});
 
-// Create or upgrade the tables the app needs before accepting any request
-reminders
-  .ensureSchema()
-  .catch((error) => console.error(`Could not prepare the database tables: ${error.message}`))
-  .finally(() => {
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-      reminders.start();
+const PORT = Number(process.env.PORT) || 3000;
+
+if (require.main === module) {
+  // Create or upgrade the tables the app needs before accepting any request
+  reminders
+    .ensureSchema()
+    .catch((error) => console.error(`Could not prepare the database tables: ${error.message}`))
+    .finally(() => {
+      app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on http://0.0.0.0:${PORT}`);
+        reminders.start();
+      });
     });
-  });
+}
+
+module.exports = { app };

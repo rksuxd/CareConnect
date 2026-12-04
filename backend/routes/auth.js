@@ -1,5 +1,5 @@
 const express = require("express");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const db = require("../config/db");
@@ -279,13 +279,59 @@ router.post("/delete-account", authenticate, deleteAccountLimiter, async (req, r
 router.get("/me", authenticate, async (req, res) => {
   try {
     const [rows] = await db.execute(
-      "SELECT id, full_name, email, role, phone FROM users WHERE id = ?",
+      "SELECT id, full_name, email, role, phone FROM users WHERE id = ? AND deleted_at IS NULL",
       [req.user.id]
     );
     if (!rows.length) throw new HttpError(401, "Account no longer exists");
     res.json({ user: rows[0] });
   } catch (error) {
     handleError(res, error, "Unable to load account");
+  }
+});
+
+// PATCH /api/auth/me
+router.patch("/me", authenticate, async (req, res) => {
+  try {
+    const full_name = String(req.body.full_name || "").trim();
+    const phone = String(req.body.phone || "").trim().slice(0, 40) || null;
+    if (full_name.length < 2) throw new HttpError(400, "Please enter your full name");
+
+    await db.execute(
+      "UPDATE users SET full_name = ?, phone = ? WHERE id = ? AND deleted_at IS NULL",
+      [full_name.slice(0, 120), phone, req.user.id]
+    );
+    const [rows] = await db.execute(
+      "SELECT id, full_name, email, role, phone FROM users WHERE id = ? AND deleted_at IS NULL",
+      [req.user.id]
+    );
+    if (!rows.length) throw new HttpError(401, "Account no longer exists");
+    res.json({ user: rows[0], message: "Profile updated." });
+  } catch (error) {
+    handleError(res, error, "Unable to update profile");
+  }
+});
+
+// POST /api/auth/change-password
+router.post("/change-password", authenticate, async (req, res) => {
+  try {
+    const currentPassword = String(req.body.current_password || "");
+    const newPassword = String(req.body.new_password || "");
+    if (!currentPassword) throw new HttpError(400, "Please enter your current password");
+    if (newPassword.length < 8) throw new HttpError(400, "New password must be at least 8 characters");
+
+    const [rows] = await db.execute("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL", [req.user.id]);
+    const user = rows[0];
+    if (!user) throw new HttpError(401, "Account no longer exists");
+    if (!(await bcrypt.compare(currentPassword, user.password_hash))) {
+      throw new HttpError(401, "Current password is not correct");
+    }
+
+    const password_hash = await bcrypt.hash(newPassword, 10);
+    await db.execute("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash, user.id]);
+    notify.passwordChanged(user.id);
+    res.json({ message: "Your password was changed." });
+  } catch (error) {
+    handleError(res, error, "Unable to change password");
   }
 });
 

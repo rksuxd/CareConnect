@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import api, { errorMessage } from "../../services/api";
 import { formatDate } from "../../utils/format";
 import StatusBadge from "../../components/StatusBadge";
 import ProgressBar from "../../components/ProgressBar";
+import NeedThumbnail from "../../components/NeedThumbnail";
 import Modal from "../../components/Modal";
 import Notice from "../../components/Notice";
 
-const EMPTY_NEED = { item_name: "", description: "", unit: "pcs", quantity_needed: 10, priority: "Medium", category_id: "", drive_id: "", is_active: true };
+const EMPTY_NEED = { item_name: "", description: "", unit: "pcs", quantity_needed: 10, priority: "Medium", category_id: "", drive_id: "", image_url: "", is_active: true };
 const EMPTY_DRIVE = { title: "", description: "", start_date: "", end_date: "", status: "Planned" };
+const EMPTY_CATEGORY = { name: "", slug: "" };
 
 export default function AdminNeedsPage() {
   const [tab, setTab] = useState("needs");
@@ -39,11 +41,20 @@ export default function AdminNeedsPage() {
         kind,
         id: item?.id,
         form: item
-          ? { ...item, category_id: item.category_id ?? "", drive_id: item.drive_id ?? "", description: item.description ?? "", is_active: Boolean(item.is_active) }
+          ? {
+              ...item,
+              category_id: item.category_id ?? "",
+              drive_id: item.drive_id ?? "",
+              description: item.description ?? "",
+              image_url: item.image_url ?? "",
+              is_active: Boolean(item.is_active),
+            }
           : EMPTY_NEED,
       });
-    } else {
+    } else if (kind === "drive") {
       setEditing({ kind, id: item?.id, form: item ? { ...item, description: item.description ?? "" } : EMPTY_DRIVE });
+    } else {
+      setEditing({ kind, id: item?.id, form: item ? { name: item.name, slug: item.slug } : EMPTY_CATEGORY });
     }
   }
 
@@ -54,7 +65,7 @@ export default function AdminNeedsPage() {
     event.preventDefault();
     setSaving(true);
     setModalError("");
-    const path = editing.kind === "need" ? "/needs" : "/drives";
+    const path = editing.kind === "need" ? "/needs" : editing.kind === "drive" ? "/drives" : "/categories";
     try {
       if (editing.id) await api.put(`${path}/${editing.id}`, editing.form);
       else await api.post(path, editing.form);
@@ -67,21 +78,35 @@ export default function AdminNeedsPage() {
     }
   }
 
+  async function deleteCategory(category) {
+    setError("");
+    try {
+      await api.delete(`/categories/${category.id}`);
+      load();
+    } catch (err) {
+      setError(errorMessage(err, "Unable to delete category."));
+    }
+  }
+
   const f = editing?.form;
   const tabClass = (name) => `rounded-xl px-4 py-2 text-sm font-semibold ${tab === name ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md" : "bg-white hover:bg-stone-100"}`;
+
+  const addLabel = tab === "needs" ? "Add need" : tab === "drives" ? "Add drive" : "Add category";
+  const addKind = tab === "needs" ? "need" : tab === "drives" ? "drive" : "category";
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Needs and donation drives</h1>
-        <button className="btn btn-primary" onClick={() => open(tab === "needs" ? "need" : "drive")}>
-          <Plus size={16} /> {tab === "needs" ? "Add need" : "Add drive"}
+        <button className="btn btn-primary" onClick={() => open(addKind)}>
+          <Plus size={16} /> {addLabel}
         </button>
       </div>
 
       <div className="flex gap-2">
         <button className={tabClass("needs")} onClick={() => setTab("needs")}>Needs</button>
         <button className={tabClass("drives")} onClick={() => setTab("drives")}>Drives</button>
+        <button className={tabClass("categories")} onClick={() => setTab("categories")}>Categories</button>
       </div>
 
       <Notice type="error">{error}</Notice>
@@ -97,7 +122,16 @@ export default function AdminNeedsPage() {
             <tbody>
               {needs.map((need) => (
                 <tr key={need.id} className={`border-t border-stone-100 ${need.is_active ? "" : "opacity-60"}`}>
-                  <td className="p-3 font-medium">{need.item_name}<br /><span className="text-xs font-normal text-stone-500">{need.category_name}</span></td>
+                  <td className="p-3 font-medium">
+                    <div className="flex items-center gap-3">
+                      <NeedThumbnail need={need} size={18} className="h-9 w-9 shrink-0 rounded-lg" />
+                      <div>
+                        {need.item_name}
+                        <br />
+                        <span className="text-xs font-normal text-stone-500">{need.category_name || "Uncategorized"}</span>
+                      </div>
+                    </div>
+                  </td>
                   <td className="p-3">{need.drive_title || "None"}</td>
                   <td className="p-3"><StatusBadge status={need.priority} /></td>
                   <td className="p-3">
@@ -111,7 +145,7 @@ export default function AdminNeedsPage() {
             </tbody>
           </table>
         </div>
-      ) : (
+      ) : tab === "drives" ? (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-stone-200">
@@ -130,11 +164,41 @@ export default function AdminNeedsPage() {
             </tbody>
           </table>
         </div>
+      ) : (
+        <div className="card overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-stone-200">
+              <tr><th className="th">Category</th><th className="th">Slug</th><th className="th" /></tr>
+            </thead>
+            <tbody>
+              {categories.length === 0 && (
+                <tr><td colSpan={3} className="p-6 text-center text-stone-500">No categories yet.</td></tr>
+              )}
+              {categories.map((cat) => (
+                <tr key={cat.id} className="border-t border-stone-100">
+                  <td className="p-3 font-medium">{cat.name}</td>
+                  <td className="p-3 text-stone-500"><code>{cat.slug}</code></td>
+                  <td className="p-3">
+                    <div className="flex justify-end gap-2">
+                      <button className="btn btn-outline btn-sm" onClick={() => open("category", cat)}>Edit</button>
+                      <button className="btn btn-outline btn-sm text-brand-700" onClick={() => deleteCategory(cat)} aria-label={`Delete ${cat.name}`}>
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="text-xs text-stone-500">Donors only see needs that are visible and belong to no drive or to an Active drive.</p>
 
       {editing && (
-        <Modal title={`${editing.id ? "Edit" : "Add"} ${editing.kind === "need" ? "need" : "donation drive"}`} onClose={() => setEditing(null)}>
+        <Modal
+          title={`${editing.id ? "Edit" : "Add"} ${editing.kind === "need" ? "need" : editing.kind === "drive" ? "donation drive" : "category"}`}
+          onClose={() => setEditing(null)}
+        >
           <form onSubmit={save} className="space-y-4">
             {editing.kind === "need" ? (
               <>
@@ -145,6 +209,10 @@ export default function AdminNeedsPage() {
                 <div>
                   <label className="label" htmlFor="description">Description</label>
                   <textarea id="description" rows={2} className="input" value={f.description} onChange={setField("description")} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="image_url">Photo URL (optional)</label>
+                  <input id="image_url" type="url" placeholder="https://..." className="input" value={f.image_url} onChange={setField("image_url")} />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
@@ -182,7 +250,7 @@ export default function AdminNeedsPage() {
                   <input type="checkbox" checked={f.is_active} onChange={setField("is_active")} /> Visible to donors
                 </label>
               </>
-            ) : (
+            ) : editing.kind === "drive" ? (
               <>
                 <div>
                   <label className="label" htmlFor="title">Title</label>
@@ -207,6 +275,18 @@ export default function AdminNeedsPage() {
                       {["Planned", "Active", "Closed"].map((s) => <option key={s}>{s}</option>)}
                     </select>
                   </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label className="label" htmlFor="cat_name">Category name</label>
+                  <input id="cat_name" required minLength={2} className="input" value={f.name} onChange={setField("name")} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="cat_slug">Slug (optional)</label>
+                  <input id="cat_slug" placeholder="auto-generated-from-name" className="input" value={f.slug} onChange={setField("slug")} />
+                  <p className="mt-1 text-xs text-stone-500">Lowercase letters, numbers, and hyphens only.</p>
                 </div>
               </>
             )}

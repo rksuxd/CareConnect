@@ -17,9 +17,13 @@ const SORTS = {
 function parseNeed(body) {
   const item_name = String(body.item_name || "").trim();
   const quantity_needed = Number(body.quantity_needed);
+  const rawImageUrl = String(body.image_url || "").trim();
   if (!item_name) throw new HttpError(400, "Item name is required");
   if (!Number.isInteger(quantity_needed) || quantity_needed < 1) {
     throw new HttpError(400, "Quantity needed must be a whole number of at least 1");
+  }
+  if (rawImageUrl && !/^https?:\/\//i.test(rawImageUrl)) {
+    throw new HttpError(400, "Image URL must start with http:// or https://");
   }
   return {
     item_name,
@@ -29,6 +33,7 @@ function parseNeed(body) {
     priority: ["Low", "Medium", "High", "Urgent"].includes(body.priority) ? body.priority : "Medium",
     category_id: body.category_id ? Number(body.category_id) : null,
     drive_id: body.drive_id ? Number(body.drive_id) : null,
+    image_url: rawImageUrl ? rawImageUrl.slice(0, 500) : null,
     is_active: body.is_active === false || body.is_active === 0 ? 0 : 1,
   };
 }
@@ -97,9 +102,9 @@ router.post("/", authenticate, requireAdmin, async (req, res) => {
   try {
     const n = parseNeed(req.body);
     const [result] = await db.execute(
-      `INSERT INTO needs (drive_id, category_id, item_name, description, unit, quantity_needed, priority, is_active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [n.drive_id, n.category_id, n.item_name, n.description, n.unit, n.quantity_needed, n.priority, n.is_active]
+      `INSERT INTO needs (drive_id, category_id, item_name, description, unit, quantity_needed, priority, image_url, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [n.drive_id, n.category_id, n.item_name, n.description, n.unit, n.quantity_needed, n.priority, n.image_url, n.is_active]
     );
     res.status(201).json({ id: result.insertId });
   } catch (error) {
@@ -113,9 +118,9 @@ router.put("/:id", authenticate, requireAdmin, async (req, res) => {
     const n = parseNeed(req.body);
     const [result] = await db.execute(
       `UPDATE needs SET drive_id = ?, category_id = ?, item_name = ?, description = ?, unit = ?,
-              quantity_needed = ?, priority = ?, is_active = ?
+              quantity_needed = ?, priority = ?, image_url = ?, is_active = ?
        WHERE id = ?`,
-      [n.drive_id, n.category_id, n.item_name, n.description, n.unit, n.quantity_needed, n.priority, n.is_active, req.params.id]
+      [n.drive_id, n.category_id, n.item_name, n.description, n.unit, n.quantity_needed, n.priority, n.image_url, n.is_active, req.params.id]
     );
     if (!result.affectedRows) throw new HttpError(404, "Need not found");
     res.json({ message: "Need updated" });

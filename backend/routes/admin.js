@@ -5,6 +5,7 @@ const { HttpError, handleError } = require("../utils/httpError");
 const { NEED_SELECT, normalizeNeed } = require("../utils/needs");
 const { sendCsv } = require("../utils/csv");
 const { isDateString } = require("../utils/dates");
+const { withTransaction } = require("../utils/tx");
 const router = express.Router();
 
 router.use(authenticate, requireAdmin);
@@ -160,6 +161,86 @@ router.get("/export/attendance", async (req, res) => {
     );
   } catch (error) {
     handleError(res, error, "Unable to export attendance records");
+  }
+});
+
+// GET /api/admin/users?search=&role=
+router.get("/users", async (req, res) => {
+  try {
+    const { search, role } = req.query;
+    let sql = `
+      SELECT id, full_name, email, role, phone, email_verified_at, created_at
+      FROM users
+      WHERE deleted_at IS NULL
+    `;
+    const params = [];
+    if (role && ["admin", "member"].includes(role)) {
+      sql += " AND role = ?";
+      params.push(role);
+    }
+    if (search) {
+      sql += " AND (full_name LIKE ? OR email LIKE ?)";
+      params.push(`%${search}%`, `%${search}%`);
+    }
+    sql += " ORDER BY FIELD(role, 'admin', 'member'), full_name ASC";
+    const [rows] = await db.execute(sql, params);
+    res.json(rows);
+  } catch (error) {
+    handleError(res, error, "Unable to retrieve users");
+  }
+});
+
+// PATCH /api/admin/users/:id/role  { role: "member" | "admin" }
+router.patch("/users/:id/role", async (req, res) => {
+  try {
+    const role = req.body.role;
+    const targetId = Number(req.params.id);
+    if (!["member", "admin"].includes(role)) throw new HttpError(400, "Choose member or admin");
+    if (targetId === req.user.id && role !== "admin") {
+      throw new HttpError(400, "You cannot remove your own administrator role");
+    }
+
+    await withTransaction(async (conn) => {
+      const [rows] = await conn.execute("SELECT id, role FROM users WHERE id = ? AND deleted_at IS NULL FOR UPDATE", [targetId]);
+      if (!rows.length) throw new HttpError(404, "User not found");
+
+      if (rows[0].role === "admin" && role !== "admin") {
+        const [[{ admins }]] = await conn.execute("SELECT COUNT(*) AS admins FROM users WHERE role = 'admin' AND deleted_at IS NULL");
+        if (Number(admins) <= 1) {
+          throw new HttpError(400, "There must be at least one administrator");
+        }
+      }
+      await conn.execute("UPDATE users SET role = ? WHERE id = ?", [role, targetId]);
+    });
+    res.json({ message: `User role updated to ${role}` });
+  } catch (error) {
+    handleError(res, error, "Unable to update user role");
+  }
+});
+
+// PATCH /api/admin/users/:id/verify
+router.patch("/users/:id/verify", async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      "UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ? AND deleted_at IS NULL",
+      [req.params.id]
+    );
+    if (!result.affectedRows) throw new HttpError(404, "User not found");
+    res.json({ message: "Email address verified" });
+  } catch (error) {
+    handleError(res, error, "Unable to verify user email");
+  }
+});
+
+// GET /api/admin/emails
+router.get("/emails", async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      "SELECT id, to_email, subject, kind, status, error, created_at FROM email_log ORDER BY id DESC LIMIT 100"
+    );
+    res.json(rows);
+  } catch (error) {
+    handleError(res, error, "Unable to retrieve email log");
   }
 });
 

@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import api, { getNeeds } from "../services/api";
 import ProgressBar from "../components/ProgressBar";
 import StatusBadge from "../components/StatusBadge";
-import CategoryIcon from "../components/CategoryIcon";
+import NeedThumbnail from "../components/NeedThumbnail";
 import Notice from "../components/Notice";
 
 export default function NeedsPage() {
@@ -100,9 +100,7 @@ export default function NeedsPage() {
             {needs.map((need) => (
               <Link key={need.id} to={`/needs/${need.id}`} className="card card-link flex flex-col">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-sky-200 text-brand-800">
-                    <CategoryIcon slug={need.category_slug} />
-                  </span>
+                  <NeedThumbnail need={need} />
                   <StatusBadge status={need.priority} />
                 </div>
                 <h2 className="mt-3 font-bold">{need.item_name}</h2>

@@ -14,7 +14,7 @@ const esc = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const clientUrl = () => (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
+const clientUrl = () => (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
 
 function formatDate(value) {
   if (!value) return "";
